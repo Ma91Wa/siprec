@@ -88,8 +88,9 @@ type RTPForwarder struct {
 	UseRTCPMux             bool
 
 	// Cleanup tracking
-	MarkedForCleanup    bool // Flag indicating if this forwarder has been marked for cleanup
-	SkipStorageUpload   bool // When true, Cleanup skips the per-leg upload (used when combine_legs is active)
+	MarkedForCleanup      bool // Flag indicating if this forwarder has been marked for cleanup
+	SkipStorageUpload     bool // When true, Cleanup skips the per-leg upload (used when combine_legs is active)
+	SkipFormatConversion  bool // When true, Cleanup skips WAV→MP3/Opus conversion (combine_legs converts the merged file instead)
 
 	// SIPREC RTP gap tracking: set when a SIPREC forwarder survives an
 	// RTP timeout. While set, SSRC correction is blocked to prevent
@@ -628,8 +629,9 @@ func (f *RTPForwarder) Cleanup() {
 		}
 	}
 
-	// Convert recording to target format if encoder is configured and format is not WAV
-	if f.AudioEncoder != nil && f.RecordingPath != "" && f.TargetFormat != "" && f.TargetFormat != "wav" {
+	// Convert recording to target format if encoder is configured and format is not WAV.
+	// Skipped when combine_legs is active: the combiner converts the merged stereo file instead.
+	if f.AudioEncoder != nil && f.RecordingPath != "" && f.TargetFormat != "" && f.TargetFormat != "wav" && !f.SkipFormatConversion {
 		outputPath := strings.TrimSuffix(f.RecordingPath, ".wav") + "." + f.TargetFormat
 		if err := f.AudioEncoder.EncodeFile(f.RecordingPath, outputPath); err != nil {
 			f.Logger.WithError(err).WithFields(logrus.Fields{

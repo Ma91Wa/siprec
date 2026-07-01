@@ -3672,35 +3672,46 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 		forwarder.Cleanup()
 	}
 
-	// When combine_legs=true we skip per-leg uploads and instead upload the
-	// combined stereo file after all legs have been merged. Capture the storage
-	// backend from the first available forwarder before the cleanup loop nils
-	// out the forwarder references, then mark every forwarder to skip upload.
+	// When combine_legs=true we skip per-leg uploads AND per-leg format conversion,
+	// and instead combine the raw WAV legs into a stereo WAV, convert that to the
+	// target format (e.g. MP3), and upload the single resulting file.
+	// Capture storage backend and encoder from the first available forwarder before
+	// the cleanup loop nils out the forwarder references.
 	var combineStorage media.RecordingStorage
+	var combineEncoder *audio.AudioEncoder
+	var combineTargetFormat string
 	shouldCombineLegs := s.handler != nil &&
 		s.handler.Config != nil &&
 		s.handler.Config.MediaConfig != nil &&
 		s.handler.Config.MediaConfig.CombineLegs
 
 	if shouldCombineLegs {
-		findStorage := func(f *media.RTPForwarder) {
-			if f != nil && f.Storage != nil && combineStorage == nil {
+		findStorageAndEncoder := func(f *media.RTPForwarder) {
+			if f == nil {
+				return
+			}
+			if f.Storage != nil && combineStorage == nil {
 				combineStorage = f.Storage
+			}
+			if f.AudioEncoder != nil && combineEncoder == nil {
+				combineEncoder = f.AudioEncoder
+				combineTargetFormat = f.TargetFormat
 			}
 		}
 		markSkip := func(f *media.RTPForwarder) {
 			if f != nil {
 				f.SkipStorageUpload = true
+				f.SkipFormatConversion = true
 			}
 		}
 		for _, f := range callState.RTPForwarders {
-			findStorage(f)
+			findStorageAndEncoder(f)
 			markSkip(f)
 		}
-		findStorage(callState.RTPForwarder)
+		findStorageAndEncoder(callState.RTPForwarder)
 		markSkip(callState.RTPForwarder)
 		for _, f := range callState.StreamForwarders {
-			findStorage(f)
+			findStorageAndEncoder(f)
 			markSkip(f)
 		}
 	}
@@ -3801,12 +3812,36 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 
 	combinedPath := s.combineRecordingLegs(callID, callState, recordingLegs)
 
-	// Upload the combined stereo file and clean up leg files.
-	if combinedPath != "" && combineStorage != nil {
-		if err := combineStorage.Upload(callID, callState.RecordingSession, combinedPath); err != nil {
-			s.logger.WithError(err).WithField("path", combinedPath).Warn("Failed to upload combined recording")
+	// If a target format (e.g. MP3) is configured, convert the combined WAV
+	// before uploading. This is done here rather than in Cleanup() because we
+	// need the stereo WAV from the combiner as input.
+	uploadPath := combinedPath
+	if combinedPath != "" && combineEncoder != nil &&
+		combineTargetFormat != "" && combineTargetFormat != "wav" {
+		convertedPath := strings.TrimSuffix(combinedPath, ".wav") + "." + combineTargetFormat
+		if err := combineEncoder.EncodeFile(combinedPath, convertedPath); err != nil {
+			s.logger.WithError(err).WithFields(logrus.Fields{
+				"call_id": callID,
+				"input":   combinedPath,
+				"format":  combineTargetFormat,
+			}).Warn("Failed to convert combined recording, uploading WAV instead")
+		} else {
+			media.RemoveLocalRecording(s.logger, combinedPath) // delete intermediate WAV
+			uploadPath = convertedPath
+			s.logger.WithFields(logrus.Fields{
+				"call_id": callID,
+				"path":    convertedPath,
+				"format":  combineTargetFormat,
+			}).Info("Combined recording converted to target format")
+		}
+	}
+
+	// Upload the combined (and optionally converted) file and clean up leg files.
+	if uploadPath != "" && combineStorage != nil {
+		if err := combineStorage.Upload(callID, callState.RecordingSession, uploadPath); err != nil {
+			s.logger.WithError(err).WithField("path", uploadPath).Warn("Failed to upload combined recording")
 		} else if !combineStorage.KeepLocalCopy() {
-			media.RemoveLocalRecording(s.logger, combinedPath)
+			media.RemoveLocalRecording(s.logger, uploadPath)
 			for _, leg := range recordingLegs {
 				if leg.Path != "" {
 					media.RemoveLocalRecording(s.logger, leg.Path)
@@ -3814,7 +3849,7 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 			}
 		}
 	} else if shouldCombineLegs && combinedPath == "" && combineStorage != nil {
-		// Combine failed – fall back to uploading individual leg files.
+		// Combine failed – fall back to uploading individual leg files as WAV.
 		for _, leg := range recordingLegs {
 			if leg.Path == "" {
 				continue

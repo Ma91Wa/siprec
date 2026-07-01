@@ -82,7 +82,8 @@ RUN apk add --no-cache \
     libstdc++ \
     libgcc \
     opus \
-    opusfile
+    opusfile \
+    ffmpeg
 
 # Copy bcg729 shared library from builder
 COPY --from=builder /usr/lib/libbcg729.so* /usr/lib/
