@@ -119,6 +119,12 @@ func applyMediaAttributes(forwarder *RTPForwarder, md *sdp.MediaDescription, log
 			}
 		}
 
+		// OPUS is always decoded to mono (1 channel) by our decoder regardless
+		// of what the SDP offer says (typically opus/48000/2). Force channels=1
+		// so WAV writer and the leg combiner are initialized correctly.
+		if strings.EqualFold(codecName, "OPUS") || strings.EqualFold(codecName, "OPUS_MONO") {
+			channels = 1
+		}
 		forwarder.SetCodecInfo(byte(pt), codecName, sampleRate, channels)
 		if logger != nil {
 			logger.WithFields(logrus.Fields{
