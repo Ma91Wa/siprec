@@ -397,19 +397,33 @@ func (h *Handler) generateSDPAdvanced(receivedSDP *sdp.SessionDescription, optio
 			}).Debug("Added SRTP crypto attribute to SDP")
 		}
 
+		// Restrict SDP answer to G.711 codecs only. Cognigy/jambonz may offer
+		// only OPUS; by answering with PCMU we force rtpengine to transcode so
+		// we receive decodable audio. If no G.711 was in the offer, filterSupportedFormats
+		// returns ["0"] (PCMU) as a fallback.
+		acceptedFormats := filterSupportedFormats(m.MediaName.Formats)
+		filteredAttributes := filterAttributesForFormats(newAttributes, acceptedFormats)
+		// If PCMU (PT 0) is in the answer but was not in the offer, add its static rtpmap.
+		if containsFormat(acceptedFormats, "0") && !containsFormat(m.MediaName.Formats, "0") {
+			filteredAttributes = append([]sdp.Attribute{{Key: "rtpmap", Value: "0 PCMU/8000"}}, filteredAttributes...)
+		}
+		if containsFormat(acceptedFormats, "8") && !containsFormat(m.MediaName.Formats, "8") {
+			filteredAttributes = append([]sdp.Attribute{{Key: "rtpmap", Value: "8 PCMA/8000"}}, filteredAttributes...)
+		}
+
 		newMedia := &sdp.MediaDescription{
 			MediaName: sdp.MediaName{
 				Media:   m.MediaName.Media,
 				Port:    sdp.RangedPort{Value: rtpPort},
 				Protos:  m.MediaName.Protos,
-				Formats: prioritizeCodecs(m.MediaName.Formats),
+				Formats: acceptedFormats,
 			},
 			ConnectionInformation: &sdp.ConnectionInformation{
 				NetworkType: "IN",
 				AddressType: "IP4",
 				Address:     &sdp.Address{Address: connectionAddr}, // Use NAT-aware address
 			},
-			Attributes: newAttributes,
+			Attributes: filteredAttributes,
 		}
 		mediaStreams[idx] = newMedia
 	}
@@ -597,4 +611,52 @@ func prioritizeCodecs(formats []string) []string {
 	}
 
 	return prioritized
+}
+
+// filterSupportedFormats returns only G.711 codec PTs (0=PCMU, 8=PCMA) from the
+// offered formats. If none are present, returns ["0"] (PCMU) as a fallback so
+// that rtpengine on the SRC side will transcode (e.g. OPUS→PCMU).
+func filterSupportedFormats(formats []string) []string {
+	supported := []string{}
+	for _, f := range formats {
+		if f == "0" || f == "8" {
+			supported = append(supported, f)
+		}
+	}
+	if len(supported) == 0 {
+		return []string{"0"} // PCMU fallback – forces transcoding by SRC rtpengine
+	}
+	return supported
+}
+
+// filterAttributesForFormats removes a=rtpmap and a=fmtp entries for codecs
+// not present in acceptedFormats. All other attributes are kept unchanged.
+func filterAttributesForFormats(attrs []sdp.Attribute, acceptedFormats []string) []sdp.Attribute {
+	accepted := make(map[string]bool, len(acceptedFormats))
+	for _, f := range acceptedFormats {
+		accepted[f] = true
+	}
+	result := make([]sdp.Attribute, 0, len(attrs))
+	for _, attr := range attrs {
+		if attr.Key == "rtpmap" || attr.Key == "fmtp" {
+			parts := strings.Fields(attr.Value)
+			if len(parts) > 0 && accepted[parts[0]] {
+				result = append(result, attr)
+			}
+			// drop rtpmap/fmtp for rejected codecs
+		} else {
+			result = append(result, attr)
+		}
+	}
+	return result
+}
+
+// containsFormat reports whether f is in formats.
+func containsFormat(formats []string, f string) bool {
+	for _, format := range formats {
+		if format == f {
+			return true
+		}
+	}
+	return false
 }
