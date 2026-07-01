@@ -88,7 +88,8 @@ type RTPForwarder struct {
 	UseRTCPMux             bool
 
 	// Cleanup tracking
-	MarkedForCleanup bool // Flag indicating if this forwarder has been marked for cleanup
+	MarkedForCleanup    bool // Flag indicating if this forwarder has been marked for cleanup
+	SkipStorageUpload   bool // When true, Cleanup skips the per-leg upload (used when combine_legs is active)
 
 	// SIPREC RTP gap tracking: set when a SIPREC forwarder survives an
 	// RTP timeout. While set, SSRC correction is blocked to prevent
@@ -660,8 +661,10 @@ func (f *RTPForwarder) Cleanup() {
 		f.EncryptedSessionID = ""
 	}
 
-	// Upload recording to external storage if configured
-	if f.Storage != nil && f.RecordingPath != "" {
+	// Upload recording to external storage if configured.
+	// Skipped when SkipStorageUpload is set (e.g. combine_legs=true: the combiner
+	// uploads the merged stereo file instead of the individual leg files).
+	if f.Storage != nil && f.RecordingPath != "" && !f.SkipStorageUpload {
 		if err := f.Storage.Upload(f.CallUUID, f.RecordingSession, f.RecordingPath); err != nil {
 			f.Logger.WithError(err).WithField("path", f.RecordingPath).Warn("Failed to upload recording to storage backend")
 		} else if !f.Storage.KeepLocalCopy() {

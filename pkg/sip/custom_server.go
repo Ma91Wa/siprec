@@ -3672,6 +3672,39 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 		forwarder.Cleanup()
 	}
 
+	// When combine_legs=true we skip per-leg uploads and instead upload the
+	// combined stereo file after all legs have been merged. Capture the storage
+	// backend from the first available forwarder before the cleanup loop nils
+	// out the forwarder references, then mark every forwarder to skip upload.
+	var combineStorage media.RecordingStorage
+	shouldCombineLegs := s.handler != nil &&
+		s.handler.Config != nil &&
+		s.handler.Config.MediaConfig != nil &&
+		s.handler.Config.MediaConfig.CombineLegs
+
+	if shouldCombineLegs {
+		findStorage := func(f *media.RTPForwarder) {
+			if f != nil && f.Storage != nil && combineStorage == nil {
+				combineStorage = f.Storage
+			}
+		}
+		markSkip := func(f *media.RTPForwarder) {
+			if f != nil {
+				f.SkipStorageUpload = true
+			}
+		}
+		for _, f := range callState.RTPForwarders {
+			findStorage(f)
+			markSkip(f)
+		}
+		findStorage(callState.RTPForwarder)
+		markSkip(callState.RTPForwarder)
+		for _, f := range callState.StreamForwarders {
+			findStorage(f)
+			markSkip(f)
+		}
+	}
+
 	// Collect recording legs with timing info for proper alignment (Fix G)
 	recordingLegs := make([]media.LegTiming, 0, len(callState.RTPForwarders))
 	if len(callState.RTPForwarders) > 0 {
@@ -3766,7 +3799,33 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 
 	callState.PendingAckCSeq = 0
 
-	s.combineRecordingLegs(callID, callState, recordingLegs)
+	combinedPath := s.combineRecordingLegs(callID, callState, recordingLegs)
+
+	// Upload the combined stereo file and clean up leg files.
+	if combinedPath != "" && combineStorage != nil {
+		if err := combineStorage.Upload(callID, callState.RecordingSession, combinedPath); err != nil {
+			s.logger.WithError(err).WithField("path", combinedPath).Warn("Failed to upload combined recording")
+		} else if !combineStorage.KeepLocalCopy() {
+			media.RemoveLocalRecording(s.logger, combinedPath)
+			for _, leg := range recordingLegs {
+				if leg.Path != "" {
+					media.RemoveLocalRecording(s.logger, leg.Path)
+				}
+			}
+		}
+	} else if shouldCombineLegs && combinedPath == "" && combineStorage != nil {
+		// Combine failed – fall back to uploading individual leg files.
+		for _, leg := range recordingLegs {
+			if leg.Path == "" {
+				continue
+			}
+			if err := combineStorage.Upload(callID, callState.RecordingSession, leg.Path); err != nil {
+				s.logger.WithError(err).WithField("path", leg.Path).Warn("Failed to upload leg recording (combine fallback)")
+			} else if !combineStorage.KeepLocalCopy() {
+				media.RemoveLocalRecording(s.logger, leg.Path)
+			}
+		}
+	}
 
 	// Release allocated port pairs
 	pm := media.GetPortManager()
@@ -3840,16 +3899,18 @@ func (s *CustomSIPServer) doFinalizeCall(callID string, callState *CallState, re
 	}
 }
 
-func (s *CustomSIPServer) combineRecordingLegs(callID string, callState *CallState, recordingLegs []media.LegTiming) {
+// combineRecordingLegs merges all leg WAV files into a single stereo file.
+// Returns the output path on success, or "" when combining was skipped or failed.
+func (s *CustomSIPServer) combineRecordingLegs(callID string, callState *CallState, recordingLegs []media.LegTiming) string {
 	if len(recordingLegs) < 2 {
-		return
+		return ""
 	}
 	if s.handler == nil || s.handler.Config == nil || s.handler.Config.MediaConfig == nil {
-		return
+		return ""
 	}
 	mediaCfg := s.handler.Config.MediaConfig
 	if !mediaCfg.CombineLegs {
-		return
+		return ""
 	}
 
 	outputDir := ""
@@ -3892,7 +3953,7 @@ func (s *CustomSIPServer) combineRecordingLegs(callID string, callState *CallSta
 	// Use aligned combining with timing info (Fix G)
 	if err := media.CombineWAVRecordingsAligned(outputPath, recordingLegs); err != nil {
 		s.logger.WithError(err).WithField("call_id", callID).Warn("Failed to combine SIPREC legs into single recording")
-		return
+		return ""
 	}
 
 	if callState != nil && callState.RecordingSession != nil {
@@ -3908,6 +3969,7 @@ func (s *CustomSIPServer) combineRecordingLegs(callID string, callState *CallSta
 		"legs":    len(recordingLegs),
 		"aligned": hasValidTiming,
 	}).Info("Combined SIPREC legs into single recording")
+	return outputPath
 }
 
 func (s *CustomSIPServer) notifyMetadataEvent(ctx context.Context, session *siprec.RecordingSession, callID, event string, extra map[string]interface{}) {
