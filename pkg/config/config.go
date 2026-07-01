@@ -49,32 +49,32 @@ type Config struct {
 // ClusterConfig holds cluster management configuration
 type ClusterConfig struct {
 	Enabled           bool          `json:"enabled" env:"CLUSTER_ENABLED" default:"false"`
-	NodeID            string        `json:"node_id" env:"CLUSTER_NODE_ID" default:"node-1"`
-	HeartbeatInterval time.Duration `json:"heartbeat_interval" env:"CLUSTER_HEARTBEAT_INTERVAL" default:"5s"`
-	NodeTTL           time.Duration `json:"node_ttl" env:"CLUSTER_NODE_TTL" default:"15s"`
+	NodeID            string        `json:"node_id" yaml:"node_id" env:"CLUSTER_NODE_ID" default:"node-1"`
+	HeartbeatInterval time.Duration `json:"heartbeat_interval" yaml:"heartbeat_interval" env:"CLUSTER_HEARTBEAT_INTERVAL" default:"5s"`
+	NodeTTL           time.Duration `json:"node_ttl" yaml:"node_ttl" env:"CLUSTER_NODE_TTL" default:"15s"`
 
 	// Leader election configuration
-	LeaderElectionEnabled bool          `json:"leader_election_enabled" env:"CLUSTER_LEADER_ELECTION_ENABLED" default:"true"`
-	LeaderLockTTL         time.Duration `json:"leader_lock_ttl" env:"CLUSTER_LEADER_LOCK_TTL" default:"10s"`
-	LeaderRetryInterval   time.Duration `json:"leader_retry_interval" env:"CLUSTER_LEADER_RETRY_INTERVAL" default:"3s"`
+	LeaderElectionEnabled bool          `json:"leader_election_enabled" yaml:"leader_election_enabled" env:"CLUSTER_LEADER_ELECTION_ENABLED" default:"true"`
+	LeaderLockTTL         time.Duration `json:"leader_lock_ttl" yaml:"leader_lock_ttl" env:"CLUSTER_LEADER_LOCK_TTL" default:"10s"`
+	LeaderRetryInterval   time.Duration `json:"leader_retry_interval" yaml:"leader_retry_interval" env:"CLUSTER_LEADER_RETRY_INTERVAL" default:"3s"`
 
 	// Redis configuration
 	Redis RedisClusterConfig `json:"redis"`
 
 	// RTP State Replication
-	RTPStateReplication bool `json:"rtp_state_replication" env:"CLUSTER_RTP_STATE_REPLICATION" default:"true"`
+	RTPStateReplication bool `json:"rtp_state_replication" yaml:"rtp_state_replication" env:"CLUSTER_RTP_STATE_REPLICATION" default:"true"`
 
 	// Distributed Rate Limiting
-	DistributedRateLimiting bool `json:"distributed_rate_limiting" env:"CLUSTER_DISTRIBUTED_RATE_LIMITING" default:"true"`
+	DistributedRateLimiting bool `json:"distributed_rate_limiting" yaml:"distributed_rate_limiting" env:"CLUSTER_DISTRIBUTED_RATE_LIMITING" default:"true"`
 
 	// Distributed Tracing
-	DistributedTracing bool `json:"distributed_tracing" env:"CLUSTER_DISTRIBUTED_TRACING" default:"true"`
+	DistributedTracing bool `json:"distributed_tracing" yaml:"distributed_tracing" env:"CLUSTER_DISTRIBUTED_TRACING" default:"true"`
 
 	// Stream Migration
-	StreamMigration bool `json:"stream_migration" env:"CLUSTER_STREAM_MIGRATION" default:"true"`
+	StreamMigration bool `json:"stream_migration" yaml:"stream_migration" env:"CLUSTER_STREAM_MIGRATION" default:"true"`
 
 	// Split-brain detection
-	SplitBrainDetection SplitBrainConfig `json:"split_brain_detection"`
+	SplitBrainDetection SplitBrainConfig `json:"split_brain_detection" yaml:"split_brain_detection"`
 }
 
 // RedisClusterConfig holds Redis cluster/sentinel configuration
@@ -88,47 +88,47 @@ type RedisClusterConfig struct {
 	Database int    `json:"database" env:"REDIS_DATABASE" default:"0"`
 
 	// Sentinel configuration
-	SentinelAddresses  []string `json:"sentinel_addresses" env:"REDIS_SENTINEL_ADDRESSES"`
-	SentinelMasterName string   `json:"sentinel_master_name" env:"REDIS_SENTINEL_MASTER" default:"mymaster"`
-	SentinelPassword   string   `json:"sentinel_password" env:"REDIS_SENTINEL_PASSWORD"`
+	SentinelAddresses  []string `json:"sentinel_addresses" yaml:"sentinel_addresses" env:"REDIS_SENTINEL_ADDRESSES"`
+	SentinelMasterName string   `json:"sentinel_master_name" yaml:"sentinel_master_name" env:"REDIS_SENTINEL_MASTER" default:"mymaster"`
+	SentinelPassword   string   `json:"sentinel_password" yaml:"sentinel_password" env:"REDIS_SENTINEL_PASSWORD"`
 
 	// Cluster configuration
-	ClusterAddresses []string `json:"cluster_addresses" env:"REDIS_CLUSTER_ADDRESSES"`
+	ClusterAddresses []string `json:"cluster_addresses" yaml:"cluster_addresses" env:"REDIS_CLUSTER_ADDRESSES"`
 
 	// Connection pool
-	PoolSize     int           `json:"pool_size" env:"REDIS_POOL_SIZE" default:"20"`
-	MinIdleConns int           `json:"min_idle_conns" env:"REDIS_MIN_IDLE_CONNS" default:"5"`
-	DialTimeout  time.Duration `json:"dial_timeout" env:"REDIS_DIAL_TIMEOUT" default:"5s"`
-	ReadTimeout  time.Duration `json:"read_timeout" env:"REDIS_READ_TIMEOUT" default:"3s"`
-	WriteTimeout time.Duration `json:"write_timeout" env:"REDIS_WRITE_TIMEOUT" default:"3s"`
-	PoolTimeout  time.Duration `json:"pool_timeout" env:"REDIS_POOL_TIMEOUT" default:"4s"`
+	PoolSize     int           `json:"pool_size" yaml:"pool_size" env:"REDIS_POOL_SIZE" default:"20"`
+	MinIdleConns int           `json:"min_idle_conns" yaml:"min_idle_conns" env:"REDIS_MIN_IDLE_CONNS" default:"5"`
+	DialTimeout  time.Duration `json:"dial_timeout" yaml:"dial_timeout" env:"REDIS_DIAL_TIMEOUT" default:"5s"`
+	ReadTimeout  time.Duration `json:"read_timeout" yaml:"read_timeout" env:"REDIS_READ_TIMEOUT" default:"3s"`
+	WriteTimeout time.Duration `json:"write_timeout" yaml:"write_timeout" env:"REDIS_WRITE_TIMEOUT" default:"3s"`
+	PoolTimeout  time.Duration `json:"pool_timeout" yaml:"pool_timeout" env:"REDIS_POOL_TIMEOUT" default:"4s"`
 
 	// Retry configuration
-	MaxRetries      int           `json:"max_retries" env:"REDIS_MAX_RETRIES" default:"3"`
-	MinRetryBackoff time.Duration `json:"min_retry_backoff" env:"REDIS_MIN_RETRY_BACKOFF" default:"8ms"`
-	MaxRetryBackoff time.Duration `json:"max_retry_backoff" env:"REDIS_MAX_RETRY_BACKOFF" default:"512ms"`
+	MaxRetries      int           `json:"max_retries" yaml:"max_retries" env:"REDIS_MAX_RETRIES" default:"3"`
+	MinRetryBackoff time.Duration `json:"min_retry_backoff" yaml:"min_retry_backoff" env:"REDIS_MIN_RETRY_BACKOFF" default:"8ms"`
+	MaxRetryBackoff time.Duration `json:"max_retry_backoff" yaml:"max_retry_backoff" env:"REDIS_MAX_RETRY_BACKOFF" default:"512ms"`
 
 	// TLS configuration
-	TLSEnabled            bool   `json:"tls_enabled" env:"REDIS_TLS_ENABLED" default:"false"`
-	TLSCertFile           string `json:"tls_cert_file" env:"REDIS_TLS_CERT_FILE"`
-	TLSKeyFile            string `json:"tls_key_file" env:"REDIS_TLS_KEY_FILE"`
-	TLSCAFile             string `json:"tls_ca_file" env:"REDIS_TLS_CA_FILE"`
-	TLSInsecureSkipVerify bool   `json:"tls_insecure_skip_verify" env:"REDIS_TLS_INSECURE_SKIP_VERIFY" default:"false"`
+	TLSEnabled            bool   `json:"tls_enabled" yaml:"tls_enabled" env:"REDIS_TLS_ENABLED" default:"false"`
+	TLSCertFile           string `json:"tls_cert_file" yaml:"tls_cert_file" env:"REDIS_TLS_CERT_FILE"`
+	TLSKeyFile            string `json:"tls_key_file" yaml:"tls_key_file" env:"REDIS_TLS_KEY_FILE"`
+	TLSCAFile             string `json:"tls_ca_file" yaml:"tls_ca_file" env:"REDIS_TLS_CA_FILE"`
+	TLSInsecureSkipVerify bool   `json:"tls_insecure_skip_verify" yaml:"tls_insecure_skip_verify" env:"REDIS_TLS_INSECURE_SKIP_VERIFY" default:"false"`
 
 	// Routing
-	RouteByLatency bool `json:"route_by_latency" env:"REDIS_ROUTE_BY_LATENCY" default:"true"`
-	RouteRandomly  bool `json:"route_randomly" env:"REDIS_ROUTE_RANDOMLY" default:"false"`
+	RouteByLatency bool `json:"route_by_latency" yaml:"route_by_latency" env:"REDIS_ROUTE_BY_LATENCY" default:"true"`
+	RouteRandomly  bool `json:"route_randomly" yaml:"route_randomly" env:"REDIS_ROUTE_RANDOMLY" default:"false"`
 }
 
 // SplitBrainConfig holds split-brain detection configuration
 type SplitBrainConfig struct {
 	Enabled         bool          `json:"enabled" env:"CLUSTER_SPLIT_BRAIN_ENABLED" default:"true"`
-	MinQuorum       int           `json:"min_quorum" env:"CLUSTER_MIN_QUORUM" default:"2"`
-	CheckInterval   time.Duration `json:"check_interval" env:"CLUSTER_SPLIT_BRAIN_CHECK_INTERVAL" default:"5s"`
-	NodeTimeout     time.Duration `json:"node_timeout" env:"CLUSTER_NODE_TIMEOUT" default:"3s"`
-	GracePeriod     time.Duration `json:"grace_period" env:"CLUSTER_SPLIT_BRAIN_GRACE_PERIOD" default:"15s"`
-	PartitionAction string        `json:"partition_action" env:"CLUSTER_PARTITION_ACTION" default:"readonly"` // readonly, shutdown, continue
-	EnableFencing   bool          `json:"enable_fencing" env:"CLUSTER_ENABLE_FENCING" default:"true"`
+	MinQuorum       int           `json:"min_quorum" yaml:"min_quorum" env:"CLUSTER_MIN_QUORUM" default:"2"`
+	CheckInterval   time.Duration `json:"check_interval" yaml:"check_interval" env:"CLUSTER_SPLIT_BRAIN_CHECK_INTERVAL" default:"5s"`
+	NodeTimeout     time.Duration `json:"node_timeout" yaml:"node_timeout" env:"CLUSTER_NODE_TIMEOUT" default:"3s"`
+	GracePeriod     time.Duration `json:"grace_period" yaml:"grace_period" env:"CLUSTER_SPLIT_BRAIN_GRACE_PERIOD" default:"15s"`
+	PartitionAction string        `json:"partition_action" yaml:"partition_action" env:"CLUSTER_PARTITION_ACTION" default:"readonly"` // readonly, shutdown, continue
+	EnableFencing   bool          `json:"enable_fencing" yaml:"enable_fencing" env:"CLUSTER_ENABLE_FENCING" default:"true"`
 }
 
 // DatabaseConfig controls database persistence
@@ -144,22 +144,22 @@ type ComplianceConfig struct {
 
 	GDPR struct {
 		Enabled   bool   `json:"enabled" env:"COMPLIANCE_GDPR_ENABLED" default:"false"`
-		ExportDir string `json:"export_dir" env:"COMPLIANCE_GDPR_EXPORT_DIR" default:"./exports"`
+		ExportDir string `json:"export_dir" yaml:"export_dir" env:"COMPLIANCE_GDPR_EXPORT_DIR" default:"./exports"`
 	} `json:"gdpr"`
 
 	Audit struct {
-		TamperProof bool   `json:"tamper_proof" env:"COMPLIANCE_AUDIT_TAMPER_PROOF" default:"false"`
-		LogPath     string `json:"log_path" env:"COMPLIANCE_AUDIT_LOG_PATH" default:"./logs/audit-chain.log"`
+		TamperProof bool   `json:"tamper_proof" yaml:"tamper_proof" env:"COMPLIANCE_AUDIT_TAMPER_PROOF" default:"false"`
+		LogPath     string `json:"log_path" yaml:"log_path" env:"COMPLIANCE_AUDIT_LOG_PATH" default:"./logs/audit-chain.log"`
 	} `json:"audit"`
 }
 
 // NetworkConfig holds network-related configurations
 type NetworkConfig struct {
 	// External IP address for SIP/RTP (auto = auto-detect)
-	ExternalIP string `json:"external_ip" env:"EXTERNAL_IP" default:"auto"`
+	ExternalIP string `json:"external_ip" yaml:"external_ip" env:"EXTERNAL_IP" default:"auto"`
 
 	// Internal IP address for binding (auto = auto-detect)
-	InternalIP string `json:"internal_ip" env:"INTERNAL_IP" default:"auto"`
+	InternalIP string `json:"internal_ip" yaml:"internal_ip" env:"INTERNAL_IP" default:"auto"`
 
 	// SIP host address to bind to (0.0.0.0 = all interfaces)
 	Host string `json:"host" env:"SIP_HOST" default:"0.0.0.0"`
@@ -168,50 +168,50 @@ type NetworkConfig struct {
 	Ports []int `json:"ports" env:"PORTS" default:"5060,5061"`
 
 	// UDP-specific SIP ports (overrides Ports for UDP if set)
-	UDPPorts []int `json:"udp_ports" env:"UDP_PORTS"`
+	UDPPorts []int `json:"udp_ports" yaml:"udp_ports" env:"UDP_PORTS"`
 
 	// TCP-specific SIP ports (overrides Ports for TCP if set)
-	TCPPorts []int `json:"tcp_ports" env:"TCP_PORTS"`
+	TCPPorts []int `json:"tcp_ports" yaml:"tcp_ports" env:"TCP_PORTS"`
 
 	// Whether SRTP is enabled
-	EnableSRTP bool `json:"enable_srtp" env:"ENABLE_SRTP" default:"false"`
+	EnableSRTP bool `json:"enable_srtp" yaml:"enable_srtp" env:"ENABLE_SRTP" default:"false"`
 
 	// RTP port range minimum
-	RTPPortMin int `json:"rtp_port_min" env:"RTP_PORT_MIN" default:"10000"`
+	RTPPortMin int `json:"rtp_port_min" yaml:"rtp_port_min" env:"RTP_PORT_MIN" default:"10000"`
 
 	// RTP port range maximum
-	RTPPortMax int `json:"rtp_port_max" env:"RTP_PORT_MAX" default:"20000"`
+	RTPPortMax int `json:"rtp_port_max" yaml:"rtp_port_max" env:"RTP_PORT_MAX" default:"20000"`
 
 	// RTP inactivity timeout before a forwarder is closed
-	RTPTimeout time.Duration `json:"rtp_timeout" env:"RTP_TIMEOUT" default:"30s"`
+	RTPTimeout time.Duration `json:"rtp_timeout" yaml:"rtp_timeout" env:"RTP_TIMEOUT" default:"30s"`
 
 	// RTP bind IP address (empty = 0.0.0.0 - all interfaces)
-	RTPBindIP string `json:"rtp_bind_ip" env:"RTP_BIND_IP" default:""`
+	RTPBindIP string `json:"rtp_bind_ip" yaml:"rtp_bind_ip" env:"RTP_BIND_IP" default:""`
 
 	// TLS certificate file
-	TLSCertFile string `json:"tls_cert_file" env:"TLS_CERT_PATH"`
+	TLSCertFile string `json:"tls_cert_file" yaml:"tls_cert_file" env:"TLS_CERT_PATH"`
 
 	// TLS key file
-	TLSKeyFile string `json:"tls_key_file" env:"TLS_KEY_PATH"`
+	TLSKeyFile string `json:"tls_key_file" yaml:"tls_key_file" env:"TLS_KEY_PATH"`
 
 	// TLS port
-	TLSPort int `json:"tls_port" env:"TLS_PORT" default:"5062"`
+	TLSPort int `json:"tls_port" yaml:"tls_port" env:"TLS_PORT" default:"5062"`
 
 	// Whether TLS is enabled
-	EnableTLS bool `json:"enable_tls" env:"ENABLE_TLS" default:"false"`
+	EnableTLS bool `json:"enable_tls" yaml:"enable_tls" env:"ENABLE_TLS" default:"false"`
 
 	// Whether the server is behind NAT
-	BehindNAT bool `json:"behind_nat" env:"BEHIND_NAT" default:"false"`
+	BehindNAT bool `json:"behind_nat" yaml:"behind_nat" env:"BEHIND_NAT" default:"false"`
 
 	// Whether only TLS (SIPS) connections should be accepted
-	RequireTLSOnly bool `json:"require_tls_only" env:"SIP_REQUIRE_TLS" default:"false"`
-	RequireSRTP    bool `json:"require_srtp" env:"SIP_REQUIRE_SRTP" default:"false"`
+	RequireTLSOnly bool `json:"require_tls_only" yaml:"require_tls_only" env:"SIP_REQUIRE_TLS" default:"false"`
+	RequireSRTP    bool `json:"require_srtp" yaml:"require_srtp" env:"SIP_REQUIRE_SRTP" default:"false"`
 
 	// STUN servers for NAT traversal
-	STUNServers []string `json:"stun_servers" env:"STUN_SERVER"`
+	STUNServers []string `json:"stun_servers" yaml:"stun_servers" env:"STUN_SERVER"`
 
 	// Whether audio processing is enabled
-	EnableAudioProcessing bool `json:"enable_audio_processing" env:"ENABLE_AUDIO_PROCESSING" default:"true"`
+	EnableAudioProcessing bool `json:"enable_audio_processing" yaml:"enable_audio_processing" env:"ENABLE_AUDIO_PROCESSING" default:"true"`
 }
 
 // HTTPConfig holds HTTP server configurations
@@ -223,25 +223,25 @@ type HTTPConfig struct {
 	Enabled bool `json:"enabled" env:"HTTP_ENABLED" default:"true"`
 
 	// Whether metrics endpoint is enabled
-	EnableMetrics bool `json:"enable_metrics" env:"HTTP_ENABLE_METRICS" default:"true"`
+	EnableMetrics bool `json:"enable_metrics" yaml:"enable_metrics" env:"HTTP_ENABLE_METRICS" default:"true"`
 
 	// Whether API endpoints are enabled
-	EnableAPI bool `json:"enable_api" env:"HTTP_ENABLE_API" default:"true"`
+	EnableAPI bool `json:"enable_api" yaml:"enable_api" env:"HTTP_ENABLE_API" default:"true"`
 
 	// Read timeout for HTTP requests
-	ReadTimeout time.Duration `json:"read_timeout" env:"HTTP_READ_TIMEOUT" default:"10s"`
+	ReadTimeout time.Duration `json:"read_timeout" yaml:"read_timeout" env:"HTTP_READ_TIMEOUT" default:"10s"`
 
 	// Write timeout for HTTP responses
-	WriteTimeout time.Duration `json:"write_timeout" env:"HTTP_WRITE_TIMEOUT" default:"30s"`
+	WriteTimeout time.Duration `json:"write_timeout" yaml:"write_timeout" env:"HTTP_WRITE_TIMEOUT" default:"30s"`
 
 	// Enable TLS for the HTTP server
-	TLSEnabled bool `json:"tls_enabled" env:"HTTP_TLS_ENABLED" default:"false"`
+	TLSEnabled bool `json:"tls_enabled" yaml:"tls_enabled" env:"HTTP_TLS_ENABLED" default:"false"`
 
 	// TLS certificate path for HTTP server
-	TLSCertFile string `json:"tls_cert_file" env:"HTTP_TLS_CERT_FILE"`
+	TLSCertFile string `json:"tls_cert_file" yaml:"tls_cert_file" env:"HTTP_TLS_CERT_FILE"`
 
 	// TLS key path for HTTP server
-	TLSKeyFile string `json:"tls_key_file" env:"HTTP_TLS_KEY_FILE"`
+	TLSKeyFile string `json:"tls_key_file" yaml:"tls_key_file" env:"HTTP_TLS_KEY_FILE"`
 }
 
 // RecordingConfig holds recording-related configurations
@@ -250,25 +250,25 @@ type RecordingConfig struct {
 	Directory string `json:"directory" env:"RECORDING_DIR" default:"./recordings"`
 
 	// Maximum duration for recordings
-	MaxDuration time.Duration `json:"max_duration" env:"RECORDING_MAX_DURATION_HOURS" default:"4h"`
+	MaxDuration time.Duration `json:"max_duration" yaml:"max_duration" env:"RECORDING_MAX_DURATION_HOURS" default:"4h"`
 
 	// Days to keep recordings before cleanup
-	CleanupDays int `json:"cleanup_days" env:"RECORDING_CLEANUP_DAYS" default:"30"`
+	CleanupDays int `json:"cleanup_days" yaml:"cleanup_days" env:"RECORDING_CLEANUP_DAYS" default:"30"`
 
 	// Storage configuration for recordings
 	Storage RecordingStorageConfig `json:"storage"`
 
 	// CombineLegs determines whether multi-stream SIPREC legs are merged into a single file
-	CombineLegs bool `json:"combine_legs" env:"RECORDING_COMBINE_LEGS" default:"true"`
+	CombineLegs bool `json:"combine_legs" yaml:"combine_legs" env:"RECORDING_COMBINE_LEGS" default:"true"`
 
 	// Audio format for recordings: wav, mp3, opus, mp4, ogg
 	Format string `json:"format" env:"RECORDING_FORMAT" default:"wav"`
 
 	// MP3 encoding settings (when format=mp3)
-	MP3Bitrate int `json:"mp3_bitrate" env:"RECORDING_MP3_BITRATE" default:"128"`
+	MP3Bitrate int `json:"mp3_bitrate" yaml:"mp3_bitrate" env:"RECORDING_MP3_BITRATE" default:"128"`
 
 	// Opus encoding settings (when format=opus or ogg)
-	OpusBitrate int `json:"opus_bitrate" env:"RECORDING_OPUS_BITRATE" default:"64"`
+	OpusBitrate int `json:"opus_bitrate" yaml:"opus_bitrate" env:"RECORDING_OPUS_BITRATE" default:"64"`
 
 	// Quality setting (1-10, higher is better, affects MP3/Opus)
 	Quality int `json:"quality" env:"RECORDING_QUALITY" default:"5"`
@@ -277,7 +277,7 @@ type RecordingConfig struct {
 // RecordingStorageConfig defines remote storage options for recordings
 type RecordingStorageConfig struct {
 	Enabled   bool `json:"enabled" env:"RECORDING_STORAGE_ENABLED" default:"false"`
-	KeepLocal bool `json:"keep_local" env:"RECORDING_STORAGE_KEEP_LOCAL" default:"true"`
+	KeepLocal bool `json:"keep_local" yaml:"keep_local" env:"RECORDING_STORAGE_KEEP_LOCAL" default:"true"`
 
 	S3    RecordingS3Config    `json:"s3"`
 	GCS   RecordingGCSConfig   `json:"gcs"`
@@ -289,8 +289,8 @@ type RecordingS3Config struct {
 	Enabled   bool   `json:"enabled" env:"RECORDING_STORAGE_S3_ENABLED" default:"false"`
 	Bucket    string `json:"bucket" env:"RECORDING_STORAGE_S3_BUCKET"`
 	Region    string `json:"region" env:"RECORDING_STORAGE_S3_REGION"`
-	AccessKey string `json:"access_key" env:"RECORDING_STORAGE_S3_ACCESS_KEY"`
-	SecretKey string `json:"secret_key" env:"RECORDING_STORAGE_S3_SECRET_KEY"`
+	AccessKey string `json:"access_key" yaml:"access_key" env:"RECORDING_STORAGE_S3_ACCESS_KEY"`
+	SecretKey string `json:"secret_key" yaml:"secret_key" env:"RECORDING_STORAGE_S3_SECRET_KEY"`
 	Prefix    string `json:"prefix" env:"RECORDING_STORAGE_S3_PREFIX"`
 }
 
@@ -298,7 +298,7 @@ type RecordingS3Config struct {
 type RecordingGCSConfig struct {
 	Enabled           bool   `json:"enabled" env:"RECORDING_STORAGE_GCS_ENABLED" default:"false"`
 	Bucket            string `json:"bucket" env:"RECORDING_STORAGE_GCS_BUCKET"`
-	ServiceAccountKey string `json:"service_account_key" env:"RECORDING_STORAGE_GCS_SERVICE_ACCOUNT"`
+	ServiceAccountKey string `json:"service_account_key" yaml:"service_account_key" env:"RECORDING_STORAGE_GCS_SERVICE_ACCOUNT"`
 	Prefix            string `json:"prefix" env:"RECORDING_STORAGE_GCS_PREFIX"`
 }
 
@@ -307,24 +307,24 @@ type RecordingAzureConfig struct {
 	Enabled   bool   `json:"enabled" env:"RECORDING_STORAGE_AZURE_ENABLED" default:"false"`
 	Account   string `json:"account" env:"RECORDING_STORAGE_AZURE_ACCOUNT"`
 	Container string `json:"container" env:"RECORDING_STORAGE_AZURE_CONTAINER"`
-	AccessKey string `json:"access_key" env:"RECORDING_STORAGE_AZURE_ACCESS_KEY"`
+	AccessKey string `json:"access_key" yaml:"access_key" env:"RECORDING_STORAGE_AZURE_ACCESS_KEY"`
 	Prefix    string `json:"prefix" env:"RECORDING_STORAGE_AZURE_PREFIX"`
 }
 
 // STTConfig holds speech-to-text configurations
 type STTConfig struct {
 	// Supported STT vendors
-	SupportedVendors []string `json:"supported_vendors" env:"SUPPORTED_VENDORS" default:"google,openai"`
+	SupportedVendors []string `json:"supported_vendors" yaml:"supported_vendors" env:"SUPPORTED_VENDORS" default:"google,openai"`
 
 	// Supported audio codecs
-	SupportedCodecs []string `json:"supported_codecs" env:"SUPPORTED_CODECS" default:"PCMU,PCMA,G722,G729"`
+	SupportedCodecs []string `json:"supported_codecs" yaml:"supported_codecs" env:"SUPPORTED_CODECS" default:"PCMU,PCMA,G722,G729"`
 
 	// Default STT vendor
-	DefaultVendor string `json:"default_vendor" env:"DEFAULT_SPEECH_VENDOR" default:"google"`
+	DefaultVendor string `json:"default_vendor" yaml:"default_vendor" env:"DEFAULT_SPEECH_VENDOR" default:"google"`
 
 	// Enable automatic fallback to other providers on failure
 	// When false, only the requested/default provider is used with no fallback
-	EnableFallback bool `json:"enable_fallback" env:"STT_ENABLE_FALLBACK" default:"true"`
+	EnableFallback bool `json:"enable_fallback" yaml:"enable_fallback" env:"STT_ENABLE_FALLBACK" default:"true"`
 
 	// Provider-specific configurations
 	Google       GoogleSTTConfig       `json:"google"`
@@ -338,7 +338,7 @@ type STTConfig struct {
 	OpenSource   OpenSourceSTTConfig   `json:"opensource"`
 
 	// Language-specific routing (language code -> provider name)
-	LanguageRouting map[string]string `json:"language_routing"`
+	LanguageRouting map[string]string `json:"language_routing" yaml:"language_routing"`
 }
 
 // GoogleSTTConfig holds Google Speech-to-Text configuration
@@ -347,46 +347,46 @@ type GoogleSTTConfig struct {
 	Enabled bool `json:"enabled" env:"GOOGLE_STT_ENABLED" default:"true"`
 
 	// Google Cloud credentials file path
-	CredentialsFile string `json:"credentials_file" env:"GOOGLE_APPLICATION_CREDENTIALS"`
+	CredentialsFile string `json:"credentials_file" yaml:"credentials_file" env:"GOOGLE_APPLICATION_CREDENTIALS"`
 
 	// Google Cloud project ID
-	ProjectID string `json:"project_id" env:"GOOGLE_PROJECT_ID"`
+	ProjectID string `json:"project_id" yaml:"project_id" env:"GOOGLE_PROJECT_ID"`
 
 	// API key (alternative to credentials file)
-	APIKey string `json:"api_key" env:"GOOGLE_STT_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"GOOGLE_STT_API_KEY"`
 
 	// Default language code
 	Language string `json:"language" env:"GOOGLE_STT_LANGUAGE" default:"en-US"`
 
 	// Sample rate for audio
-	SampleRate int `json:"sample_rate" env:"GOOGLE_STT_SAMPLE_RATE" default:"16000"`
+	SampleRate int `json:"sample_rate" yaml:"sample_rate" env:"GOOGLE_STT_SAMPLE_RATE" default:"16000"`
 
 	// Enable enhanced models
-	EnhancedModels bool `json:"enhanced_models" env:"GOOGLE_STT_ENHANCED_MODELS" default:"false"`
+	EnhancedModels bool `json:"enhanced_models" yaml:"enhanced_models" env:"GOOGLE_STT_ENHANCED_MODELS" default:"false"`
 
 	// Model to use (latest_long, latest_short, etc.)
 	Model string `json:"model" env:"GOOGLE_STT_MODEL" default:"latest_long"`
 
 	// Enable automatic punctuation
-	EnableAutomaticPunctuation bool `json:"enable_automatic_punctuation" env:"GOOGLE_STT_AUTO_PUNCTUATION" default:"true"`
+	EnableAutomaticPunctuation bool `json:"enable_automatic_punctuation" yaml:"enable_automatic_punctuation" env:"GOOGLE_STT_AUTO_PUNCTUATION" default:"true"`
 
 	// Enable word time offsets
-	EnableWordTimeOffsets bool `json:"enable_word_time_offsets" env:"GOOGLE_STT_WORD_TIME_OFFSETS" default:"true"`
+	EnableWordTimeOffsets bool `json:"enable_word_time_offsets" yaml:"enable_word_time_offsets" env:"GOOGLE_STT_WORD_TIME_OFFSETS" default:"true"`
 
 	// Max alternatives to return
-	MaxAlternatives int `json:"max_alternatives" env:"GOOGLE_STT_MAX_ALTERNATIVES" default:"1"`
+	MaxAlternatives int `json:"max_alternatives" yaml:"max_alternatives" env:"GOOGLE_STT_MAX_ALTERNATIVES" default:"1"`
 
 	// Profanity filter
-	ProfanityFilter bool `json:"profanity_filter" env:"GOOGLE_STT_PROFANITY_FILTER" default:"false"`
+	ProfanityFilter bool `json:"profanity_filter" yaml:"profanity_filter" env:"GOOGLE_STT_PROFANITY_FILTER" default:"false"`
 
 	// Use streaming gRPC for real-time transcription (recommended)
-	UseStreaming bool `json:"use_streaming" env:"GOOGLE_STT_USE_STREAMING" default:"true"`
+	UseStreaming bool `json:"use_streaming" yaml:"use_streaming" env:"GOOGLE_STT_USE_STREAMING" default:"true"`
 
 	// Enable speaker diarization
-	EnableDiarization bool `json:"enable_diarization" env:"GOOGLE_STT_DIARIZATION" default:"false"`
+	EnableDiarization bool `json:"enable_diarization" yaml:"enable_diarization" env:"GOOGLE_STT_DIARIZATION" default:"false"`
 
 	// Number of speakers for diarization
-	DiarizationSpeakerCount int `json:"diarization_speaker_count" env:"GOOGLE_STT_DIARIZATION_SPEAKERS" default:"2"`
+	DiarizationSpeakerCount int `json:"diarization_speaker_count" yaml:"diarization_speaker_count" env:"GOOGLE_STT_DIARIZATION_SPEAKERS" default:"2"`
 }
 
 // DeepgramSTTConfig holds Deepgram Speech-to-Text configuration
@@ -395,10 +395,10 @@ type DeepgramSTTConfig struct {
 	Enabled bool `json:"enabled" env:"DEEPGRAM_STT_ENABLED" default:"false"`
 
 	// Deepgram API key
-	APIKey string `json:"api_key" env:"DEEPGRAM_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"DEEPGRAM_API_KEY"`
 
 	// API URL (for self-hosted)
-	APIURL string `json:"api_url" env:"DEEPGRAM_API_URL" default:"https://api.deepgram.com"`
+	APIURL string `json:"api_url" yaml:"api_url" env:"DEEPGRAM_API_URL" default:"https://api.deepgram.com"`
 
 	// Model to use (nova-2, nova, enhanced, base)
 	Model string `json:"model" env:"DEEPGRAM_MODEL" default:"nova-2"`
@@ -410,7 +410,7 @@ type DeepgramSTTConfig struct {
 	Encoding string `json:"encoding" env:"DEEPGRAM_ENCODING" default:"mulaw"`
 
 	// Audio sample rate
-	SampleRate int `json:"sample_rate" env:"DEEPGRAM_SAMPLE_RATE" default:"8000"`
+	SampleRate int `json:"sample_rate" yaml:"sample_rate" env:"DEEPGRAM_SAMPLE_RATE" default:"8000"`
 
 	// Number of audio channels
 	Channels int `json:"channels" env:"DEEPGRAM_CHANNELS" default:"1"`
@@ -431,10 +431,10 @@ type DeepgramSTTConfig struct {
 	Numerals bool `json:"numerals" env:"DEEPGRAM_NUMERALS" default:"true"`
 
 	// Smart formatting
-	SmartFormat bool `json:"smart_format" env:"DEEPGRAM_SMART_FORMAT" default:"true"`
+	SmartFormat bool `json:"smart_format" yaml:"smart_format" env:"DEEPGRAM_SMART_FORMAT" default:"true"`
 
 	// Profanity filter
-	ProfanityFilter bool `json:"profanity_filter" env:"DEEPGRAM_PROFANITY_FILTER" default:"false"`
+	ProfanityFilter bool `json:"profanity_filter" yaml:"profanity_filter" env:"DEEPGRAM_PROFANITY_FILTER" default:"false"`
 
 	// Redact sensitive information
 	Redact []string `json:"redact" env:"DEEPGRAM_REDACT"`
@@ -444,34 +444,34 @@ type DeepgramSTTConfig struct {
 
 	// Multi-language and accent detection configuration
 	// Enable automatic language detection
-	DetectLanguage bool `json:"detect_language" env:"DEEPGRAM_DETECT_LANGUAGE" default:"true"`
+	DetectLanguage bool `json:"detect_language" yaml:"detect_language" env:"DEEPGRAM_DETECT_LANGUAGE" default:"true"`
 
 	// Supported languages for detection (comma-separated)
-	SupportedLanguages []string `json:"supported_languages" env:"DEEPGRAM_SUPPORTED_LANGUAGES"`
+	SupportedLanguages []string `json:"supported_languages" yaml:"supported_languages" env:"DEEPGRAM_SUPPORTED_LANGUAGES"`
 
 	// Language detection confidence threshold (0.0-1.0)
-	LanguageConfidenceThreshold float64 `json:"language_confidence_threshold" env:"DEEPGRAM_LANGUAGE_CONFIDENCE" default:"0.7"`
+	LanguageConfidenceThreshold float64 `json:"language_confidence_threshold" yaml:"language_confidence_threshold" env:"DEEPGRAM_LANGUAGE_CONFIDENCE" default:"0.7"`
 
 	// Enable accent-specific model selection
-	AccentAwareModels bool `json:"accent_aware_models" env:"DEEPGRAM_ACCENT_AWARE" default:"true"`
+	AccentAwareModels bool `json:"accent_aware_models" yaml:"accent_aware_models" env:"DEEPGRAM_ACCENT_AWARE" default:"true"`
 
 	// Fallback language when detection fails
-	FallbackLanguage string `json:"fallback_language" env:"DEEPGRAM_FALLBACK_LANGUAGE" default:"en-US"`
+	FallbackLanguage string `json:"fallback_language" yaml:"fallback_language" env:"DEEPGRAM_FALLBACK_LANGUAGE" default:"en-US"`
 
 	// Enable real-time language switching
-	RealtimeLanguageSwitching bool `json:"realtime_language_switching" env:"DEEPGRAM_REALTIME_SWITCHING" default:"false"`
+	RealtimeLanguageSwitching bool `json:"realtime_language_switching" yaml:"realtime_language_switching" env:"DEEPGRAM_REALTIME_SWITCHING" default:"false"`
 
 	// Language switching interval in seconds
-	LanguageSwitchingInterval int `json:"language_switching_interval" env:"DEEPGRAM_SWITCHING_INTERVAL" default:"5"`
+	LanguageSwitchingInterval int `json:"language_switching_interval" yaml:"language_switching_interval" env:"DEEPGRAM_SWITCHING_INTERVAL" default:"5"`
 
 	// Enable multi-language alternative results
-	MultiLanguageAlternatives bool `json:"multilang_alternatives" env:"DEEPGRAM_MULTILANG_ALTERNATIVES" default:"false"`
+	MultiLanguageAlternatives bool `json:"multilang_alternatives" yaml:"multilang_alternatives" env:"DEEPGRAM_MULTILANG_ALTERNATIVES" default:"false"`
 
 	// Maximum number of language alternatives to return
-	MaxLanguageAlternatives int `json:"max_language_alternatives" env:"DEEPGRAM_MAX_LANG_ALTERNATIVES" default:"3"`
+	MaxLanguageAlternatives int `json:"max_language_alternatives" yaml:"max_language_alternatives" env:"DEEPGRAM_MAX_LANG_ALTERNATIVES" default:"3"`
 
 	// Use WebSocket streaming for real-time transcription (recommended)
-	UseWebSocket bool `json:"use_websocket" env:"DEEPGRAM_USE_WEBSOCKET" default:"true"`
+	UseWebSocket bool `json:"use_websocket" yaml:"use_websocket" env:"DEEPGRAM_USE_WEBSOCKET" default:"true"`
 }
 
 // ElevenLabsSTTConfig holds ElevenLabs Speech-to-Text configuration
@@ -480,28 +480,28 @@ type ElevenLabsSTTConfig struct {
 	Enabled bool `json:"enabled" env:"ELEVENLABS_STT_ENABLED" default:"false"`
 
 	// ElevenLabs API key
-	APIKey string `json:"api_key" env:"ELEVENLABS_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"ELEVENLABS_API_KEY"`
 
 	// Base API URL
-	BaseURL string `json:"base_url" env:"ELEVENLABS_API_URL" default:"https://api.elevenlabs.io"`
+	BaseURL string `json:"base_url" yaml:"base_url" env:"ELEVENLABS_API_URL" default:"https://api.elevenlabs.io"`
 
 	// STT model identifier
-	ModelID string `json:"model_id" env:"ELEVENLABS_MODEL_ID" default:"eleven_monolingual_v1"`
+	ModelID string `json:"model_id" yaml:"model_id" env:"ELEVENLABS_MODEL_ID" default:"eleven_monolingual_v1"`
 
 	// Target language hint
 	Language string `json:"language" env:"ELEVENLABS_LANGUAGE" default:"en"`
 
 	// Enable speaker diarization
-	EnableDiarization bool `json:"enable_diarization" env:"ELEVENLABS_ENABLE_DIARIZATION" default:"false"`
+	EnableDiarization bool `json:"enable_diarization" yaml:"enable_diarization" env:"ELEVENLABS_ENABLE_DIARIZATION" default:"false"`
 
 	// Enable word timestamps
-	EnableTimestamps bool `json:"enable_timestamps" env:"ELEVENLABS_ENABLE_TIMESTAMPS" default:"true"`
+	EnableTimestamps bool `json:"enable_timestamps" yaml:"enable_timestamps" env:"ELEVENLABS_ENABLE_TIMESTAMPS" default:"true"`
 
 	// Enable smart formatting / punctuation
-	EnablePunctuation bool `json:"enable_punctuation" env:"ELEVENLABS_ENABLE_PUNCTUATION" default:"true"`
+	EnablePunctuation bool `json:"enable_punctuation" yaml:"enable_punctuation" env:"ELEVENLABS_ENABLE_PUNCTUATION" default:"true"`
 
 	// Group sentences into paragraphs
-	EnableParagraphs bool `json:"enable_paragraphs" env:"ELEVENLABS_ENABLE_PARAGRAPHS" default:"false"`
+	EnableParagraphs bool `json:"enable_paragraphs" yaml:"enable_paragraphs" env:"ELEVENLABS_ENABLE_PARAGRAPHS" default:"false"`
 
 	// Request timeout for API calls
 	Timeout time.Duration `json:"timeout" env:"ELEVENLABS_TIMEOUT" default:"45s"`
@@ -513,10 +513,10 @@ type SpeechmaticsSTTConfig struct {
 	Enabled bool `json:"enabled" env:"SPEECHMATICS_STT_ENABLED" default:"false"`
 
 	// Speechmatics auth token
-	APIKey string `json:"api_key" env:"SPEECHMATICS_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"SPEECHMATICS_API_KEY"`
 
 	// Base API URL
-	BaseURL string `json:"base_url" env:"SPEECHMATICS_API_URL" default:"https://asr.api.speechmatics.com/v2"`
+	BaseURL string `json:"base_url" yaml:"base_url" env:"SPEECHMATICS_API_URL" default:"https://asr.api.speechmatics.com/v2"`
 
 	// Language code (e.g., en-US)
 	Language string `json:"language" env:"SPEECHMATICS_LANGUAGE" default:"en-US"`
@@ -525,13 +525,13 @@ type SpeechmaticsSTTConfig struct {
 	Model string `json:"model" env:"SPEECHMATICS_MODEL" default:"universal"`
 
 	// Enable speaker diarization
-	EnableDiarization bool `json:"enable_diarization" env:"SPEECHMATICS_ENABLE_DIARIZATION" default:"false"`
+	EnableDiarization bool `json:"enable_diarization" yaml:"enable_diarization" env:"SPEECHMATICS_ENABLE_DIARIZATION" default:"false"`
 
 	// Enable punctuation
-	EnablePunctuation bool `json:"enable_punctuation" env:"SPEECHMATICS_ENABLE_PUNCTUATION" default:"true"`
+	EnablePunctuation bool `json:"enable_punctuation" yaml:"enable_punctuation" env:"SPEECHMATICS_ENABLE_PUNCTUATION" default:"true"`
 
 	// Enable channel separation
-	EnableChannelSeparation bool `json:"enable_channel_separation" env:"SPEECHMATICS_CHANNEL_SEPARATION" default:"false"`
+	EnableChannelSeparation bool `json:"enable_channel_separation" yaml:"enable_channel_separation" env:"SPEECHMATICS_CHANNEL_SEPARATION" default:"false"`
 
 	// Request timeout
 	Timeout time.Duration `json:"timeout" env:"SPEECHMATICS_TIMEOUT" default:"60s"`
@@ -543,7 +543,7 @@ type AzureSTTConfig struct {
 	Enabled bool `json:"enabled" env:"AZURE_STT_ENABLED" default:"false"`
 
 	// Azure Speech Services subscription key
-	SubscriptionKey string `json:"subscription_key" env:"AZURE_SPEECH_KEY"`
+	SubscriptionKey string `json:"subscription_key" yaml:"subscription_key" env:"AZURE_SPEECH_KEY"`
 
 	// Azure region
 	Region string `json:"region" env:"AZURE_SPEECH_REGION"`
@@ -552,16 +552,16 @@ type AzureSTTConfig struct {
 	Language string `json:"language" env:"AZURE_STT_LANGUAGE" default:"en-US"`
 
 	// Endpoint URL (for custom endpoints)
-	EndpointURL string `json:"endpoint_url" env:"AZURE_STT_ENDPOINT"`
+	EndpointURL string `json:"endpoint_url" yaml:"endpoint_url" env:"AZURE_STT_ENDPOINT"`
 
 	// Enable detailed results
-	EnableDetailedResults bool `json:"enable_detailed_results" env:"AZURE_STT_DETAILED_RESULTS" default:"true"`
+	EnableDetailedResults bool `json:"enable_detailed_results" yaml:"enable_detailed_results" env:"AZURE_STT_DETAILED_RESULTS" default:"true"`
 
 	// Profanity filter
-	ProfanityFilter string `json:"profanity_filter" env:"AZURE_STT_PROFANITY_FILTER" default:"masked"`
+	ProfanityFilter string `json:"profanity_filter" yaml:"profanity_filter" env:"AZURE_STT_PROFANITY_FILTER" default:"masked"`
 
 	// Output format (simple, detailed)
-	OutputFormat string `json:"output_format" env:"AZURE_STT_OUTPUT_FORMAT" default:"detailed"`
+	OutputFormat string `json:"output_format" yaml:"output_format" env:"AZURE_STT_OUTPUT_FORMAT" default:"detailed"`
 }
 
 // AmazonSTTConfig holds Amazon Transcribe configuration
@@ -570,10 +570,10 @@ type AmazonSTTConfig struct {
 	Enabled bool `json:"enabled" env:"AMAZON_STT_ENABLED" default:"false"`
 
 	// AWS Access Key ID
-	AccessKeyID string `json:"access_key_id" env:"AWS_ACCESS_KEY_ID"`
+	AccessKeyID string `json:"access_key_id" yaml:"access_key_id" env:"AWS_ACCESS_KEY_ID"`
 
 	// AWS Secret Access Key
-	SecretAccessKey string `json:"secret_access_key" env:"AWS_SECRET_ACCESS_KEY"`
+	SecretAccessKey string `json:"secret_access_key" yaml:"secret_access_key" env:"AWS_SECRET_ACCESS_KEY"`
 
 	// AWS Region
 	Region string `json:"region" env:"AWS_REGION" default:"us-east-1"`
@@ -582,22 +582,22 @@ type AmazonSTTConfig struct {
 	Language string `json:"language" env:"AMAZON_STT_LANGUAGE" default:"en-US"`
 
 	// Media format
-	MediaFormat string `json:"media_format" env:"AMAZON_STT_MEDIA_FORMAT" default:"wav"`
+	MediaFormat string `json:"media_format" yaml:"media_format" env:"AMAZON_STT_MEDIA_FORMAT" default:"wav"`
 
 	// Sample rate
-	SampleRate int `json:"sample_rate" env:"AMAZON_STT_SAMPLE_RATE" default:"16000"`
+	SampleRate int `json:"sample_rate" yaml:"sample_rate" env:"AMAZON_STT_SAMPLE_RATE" default:"16000"`
 
 	// Vocabulary name for custom vocabulary
-	VocabularyName string `json:"vocabulary_name" env:"AMAZON_STT_VOCABULARY"`
+	VocabularyName string `json:"vocabulary_name" yaml:"vocabulary_name" env:"AMAZON_STT_VOCABULARY"`
 
 	// Enable channel identification
-	EnableChannelIdentification bool `json:"enable_channel_identification" env:"AMAZON_STT_CHANNEL_ID" default:"false"`
+	EnableChannelIdentification bool `json:"enable_channel_identification" yaml:"enable_channel_identification" env:"AMAZON_STT_CHANNEL_ID" default:"false"`
 
 	// Enable speaker identification
-	EnableSpeakerIdentification bool `json:"enable_speaker_identification" env:"AMAZON_STT_SPEAKER_ID" default:"false"`
+	EnableSpeakerIdentification bool `json:"enable_speaker_identification" yaml:"enable_speaker_identification" env:"AMAZON_STT_SPEAKER_ID" default:"false"`
 
 	// Max speaker labels
-	MaxSpeakerLabels int `json:"max_speaker_labels" env:"AMAZON_STT_MAX_SPEAKERS" default:"2"`
+	MaxSpeakerLabels int `json:"max_speaker_labels" yaml:"max_speaker_labels" env:"AMAZON_STT_MAX_SPEAKERS" default:"2"`
 }
 
 // OpenAISTTConfig holds OpenAI Whisper API configuration
@@ -606,10 +606,10 @@ type OpenAISTTConfig struct {
 	Enabled bool `json:"enabled" env:"OPENAI_STT_ENABLED" default:"false"`
 
 	// OpenAI API key
-	APIKey string `json:"api_key" env:"OPENAI_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"OPENAI_API_KEY"`
 
 	// Organization ID (optional)
-	OrganizationID string `json:"organization_id" env:"OPENAI_ORGANIZATION_ID"`
+	OrganizationID string `json:"organization_id" yaml:"organization_id" env:"OPENAI_ORGANIZATION_ID"`
 
 	// Model to use (whisper-1)
 	Model string `json:"model" env:"OPENAI_STT_MODEL" default:"whisper-1"`
@@ -621,13 +621,13 @@ type OpenAISTTConfig struct {
 	Prompt string `json:"prompt" env:"OPENAI_STT_PROMPT"`
 
 	// Response format (json, text, srt, verbose_json, vtt)
-	ResponseFormat string `json:"response_format" env:"OPENAI_STT_RESPONSE_FORMAT" default:"verbose_json"`
+	ResponseFormat string `json:"response_format" yaml:"response_format" env:"OPENAI_STT_RESPONSE_FORMAT" default:"verbose_json"`
 
 	// Temperature for sampling
 	Temperature float64 `json:"temperature" env:"OPENAI_STT_TEMPERATURE" default:"0.0"`
 
 	// Base URL for API (for custom endpoints)
-	BaseURL string `json:"base_url" env:"OPENAI_BASE_URL" default:"https://api.openai.com/v1"`
+	BaseURL string `json:"base_url" yaml:"base_url" env:"OPENAI_BASE_URL" default:"https://api.openai.com/v1"`
 }
 
 // WhisperSTTConfig holds configuration for the local Whisper CLI
@@ -636,7 +636,7 @@ type WhisperSTTConfig struct {
 	Enabled bool `json:"enabled" env:"WHISPER_ENABLED" default:"false"`
 
 	// Path to the whisper binary (python -m whisper or compiled wrapper)
-	BinaryPath string `json:"binary_path" env:"WHISPER_BINARY_PATH" default:"whisper"`
+	BinaryPath string `json:"binary_path" yaml:"binary_path" env:"WHISPER_BINARY_PATH" default:"whisper"`
 
 	// Model to run (tiny, base, small, medium, large, etc.)
 	Model string `json:"model" env:"WHISPER_MODEL" default:"base"`
@@ -651,20 +651,20 @@ type WhisperSTTConfig struct {
 	Translate bool `json:"translate" env:"WHISPER_TRANSLATE" default:"false"`
 
 	// Output format generated by whisper (txt, json, vtt, srt)
-	OutputFormat string `json:"output_format" env:"WHISPER_OUTPUT_FORMAT" default:"json"`
+	OutputFormat string `json:"output_format" yaml:"output_format" env:"WHISPER_OUTPUT_FORMAT" default:"json"`
 
 	// Additional CLI arguments (space-delimited)
-	ExtraArgs string `json:"extra_args" env:"WHISPER_EXTRA_ARGS"`
+	ExtraArgs string `json:"extra_args" yaml:"extra_args" env:"WHISPER_EXTRA_ARGS"`
 
 	// Audio parameters for the temporary WAV file
-	SampleRate int `json:"sample_rate" env:"WHISPER_SAMPLE_RATE" default:"16000"`
+	SampleRate int `json:"sample_rate" yaml:"sample_rate" env:"WHISPER_SAMPLE_RATE" default:"16000"`
 	Channels   int `json:"channels" env:"WHISPER_CHANNELS" default:"1"`
 
 	// Timeout for running the whisper command
 	Timeout time.Duration `json:"timeout" env:"WHISPER_TIMEOUT" default:"10m"`
 
 	// Maximum concurrent Whisper calls (0 = unlimited, -1 = auto based on CPU cores)
-	MaxConcurrentCalls int `json:"max_concurrent_calls" env:"WHISPER_MAX_CONCURRENT" default:"-1"`
+	MaxConcurrentCalls int `json:"max_concurrent_calls" yaml:"max_concurrent_calls" env:"WHISPER_MAX_CONCURRENT" default:"-1"`
 }
 
 // OpenSourceSTTConfig holds configuration for open-source STT models
@@ -673,58 +673,58 @@ type OpenSourceSTTConfig struct {
 	Enabled bool `json:"enabled" env:"OPENSOURCE_STT_ENABLED" default:"false"`
 
 	// Model type: granite-speech, canary-qwen, parakeet-tdt, whisper-turbo, kyutai-moshi, custom
-	ModelType string `json:"model_type" env:"OPENSOURCE_MODEL_TYPE" default:"whisper-turbo"`
+	ModelType string `json:"model_type" yaml:"model_type" env:"OPENSOURCE_MODEL_TYPE" default:"whisper-turbo"`
 
 	// Model name/identifier (HuggingFace model ID or local path)
-	ModelName string `json:"model_name" env:"OPENSOURCE_MODEL_NAME" default:"openai/whisper-large-v3-turbo"`
+	ModelName string `json:"model_name" yaml:"model_name" env:"OPENSOURCE_MODEL_NAME" default:"openai/whisper-large-v3-turbo"`
 
 	// Local model path (for downloaded models)
-	ModelPath string `json:"model_path" env:"OPENSOURCE_MODEL_PATH"`
+	ModelPath string `json:"model_path" yaml:"model_path" env:"OPENSOURCE_MODEL_PATH"`
 
 	// Inference backend: http, websocket, cli, triton, vllm, tgi, ollama
 	Backend string `json:"backend" env:"OPENSOURCE_BACKEND" default:"http"`
 
 	// Base URL for HTTP-based backends
-	BaseURL string `json:"base_url" env:"OPENSOURCE_BASE_URL" default:"http://localhost:8000"`
+	BaseURL string `json:"base_url" yaml:"base_url" env:"OPENSOURCE_BASE_URL" default:"http://localhost:8000"`
 
 	// Transcribe endpoint path (appended to BaseURL)
-	TranscribeEndpoint string `json:"transcribe_endpoint" env:"OPENSOURCE_TRANSCRIBE_ENDPOINT" default:"/stt/transcribe"`
+	TranscribeEndpoint string `json:"transcribe_endpoint" yaml:"transcribe_endpoint" env:"OPENSOURCE_TRANSCRIBE_ENDPOINT" default:"/stt/transcribe"`
 
 	// WebSocket URL for streaming backends
-	WebSocketURL string `json:"websocket_url" env:"OPENSOURCE_WEBSOCKET_URL"`
+	WebSocketURL string `json:"websocket_url" yaml:"websocket_url" env:"OPENSOURCE_WEBSOCKET_URL"`
 
 	// Multilingual support - auto-detects language switches mid-conversation
-	UseMultilingual          bool   `json:"use_multilingual" env:"OPENSOURCE_USE_MULTILINGUAL" default:"false"`
-	MultilingualWebSocketURL string `json:"multilingual_websocket_url" env:"OPENSOURCE_MULTILINGUAL_WEBSOCKET_URL"`
+	UseMultilingual          bool   `json:"use_multilingual" yaml:"use_multilingual" env:"OPENSOURCE_USE_MULTILINGUAL" default:"false"`
+	MultilingualWebSocketURL string `json:"multilingual_websocket_url" yaml:"multilingual_websocket_url" env:"OPENSOURCE_MULTILINGUAL_WEBSOCKET_URL"`
 
 	// API key (optional, for secured endpoints)
-	APIKey string `json:"api_key" env:"OPENSOURCE_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"OPENSOURCE_API_KEY"`
 
 	// Custom authentication header name
-	AuthHeader string `json:"auth_header" env:"OPENSOURCE_AUTH_HEADER"`
+	AuthHeader string `json:"auth_header" yaml:"auth_header" env:"OPENSOURCE_AUTH_HEADER"`
 
 	// Audio configuration
-	SampleRate int    `json:"sample_rate" env:"OPENSOURCE_SAMPLE_RATE" default:"16000"`
+	SampleRate int    `json:"sample_rate" yaml:"sample_rate" env:"OPENSOURCE_SAMPLE_RATE" default:"16000"`
 	Encoding   string `json:"encoding" env:"OPENSOURCE_ENCODING" default:"wav"`
 	Channels   int    `json:"channels" env:"OPENSOURCE_CHANNELS" default:"1"`
 	Language   string `json:"language" env:"OPENSOURCE_LANGUAGE" default:"en"`
 
 	// GPU configuration
-	UseGPU   bool `json:"use_gpu" env:"OPENSOURCE_USE_GPU" default:"false"`
-	DeviceID int  `json:"device_id" env:"OPENSOURCE_DEVICE_ID" default:"0"`
+	UseGPU   bool `json:"use_gpu" yaml:"use_gpu" env:"OPENSOURCE_USE_GPU" default:"false"`
+	DeviceID int  `json:"device_id" yaml:"device_id" env:"OPENSOURCE_DEVICE_ID" default:"0"`
 
 	// Performance settings
 	Timeout    time.Duration `json:"timeout" env:"OPENSOURCE_TIMEOUT" default:"60s"`
-	MaxRetries int           `json:"max_retries" env:"OPENSOURCE_MAX_RETRIES" default:"3"`
-	BatchSize  int           `json:"batch_size" env:"OPENSOURCE_BATCH_SIZE" default:"1"`
+	MaxRetries int           `json:"max_retries" yaml:"max_retries" env:"OPENSOURCE_MAX_RETRIES" default:"3"`
+	BatchSize  int           `json:"batch_size" yaml:"batch_size" env:"OPENSOURCE_BATCH_SIZE" default:"1"`
 
 	// Streaming configuration
-	EnableStreaming bool          `json:"enable_streaming" env:"OPENSOURCE_ENABLE_STREAMING" default:"false"`
-	ChunkDuration   time.Duration `json:"chunk_duration" env:"OPENSOURCE_CHUNK_DURATION" default:"5s"`
+	EnableStreaming bool          `json:"enable_streaming" yaml:"enable_streaming" env:"OPENSOURCE_ENABLE_STREAMING" default:"false"`
+	ChunkDuration   time.Duration `json:"chunk_duration" yaml:"chunk_duration" env:"OPENSOURCE_CHUNK_DURATION" default:"5s"`
 
 	// CLI-specific settings (for local model execution)
-	ExecutablePath string   `json:"executable_path" env:"OPENSOURCE_EXECUTABLE_PATH"`
-	ExtraArgs      []string `json:"extra_args"`
+	ExecutablePath string   `json:"executable_path" yaml:"executable_path" env:"OPENSOURCE_EXECUTABLE_PATH"`
+	ExtraArgs      []string `json:"extra_args" yaml:"extra_args"`
 
 	// Model-specific options (passed to the inference backend)
 	Options map[string]interface{} `json:"options"`
@@ -811,7 +811,7 @@ type LoggingConfig struct {
 	Format string `json:"format" env:"LOG_FORMAT" default:"json"`
 
 	// Log output file (empty = stdout)
-	OutputFile string `json:"output_file" env:"LOG_OUTPUT_FILE"`
+	OutputFile string `json:"output_file" yaml:"output_file" env:"LOG_OUTPUT_FILE"`
 }
 
 // TracingConfig holds OpenTelemetry tracing configuration
@@ -819,39 +819,39 @@ type TracingConfig struct {
 	Enabled     bool    `json:"enabled" env:"OTEL_TRACING_ENABLED" default:"false"`
 	Endpoint    string  `json:"endpoint" env:"OTEL_EXPORTER_OTLP_ENDPOINT"`
 	Insecure    bool    `json:"insecure" env:"OTEL_EXPORTER_OTLP_INSECURE" default:"false"`
-	ServiceName string  `json:"service_name" env:"OTEL_SERVICE_NAME" default:"siprec-server"`
-	SampleRatio float64 `json:"sample_ratio" env:"OTEL_TRACES_SAMPLER_RATIO" default:"1.0"`
+	ServiceName string  `json:"service_name" yaml:"service_name" env:"OTEL_SERVICE_NAME" default:"siprec-server"`
+	SampleRatio float64 `json:"sample_ratio" yaml:"sample_ratio" env:"OTEL_TRACES_SAMPLER_RATIO" default:"1.0"`
 }
 
 // MessagingConfig holds messaging-related configurations
 type MessagingConfig struct {
 	// Basic AMQP configuration
-	AMQPUrl       string `json:"amqp_url" env:"AMQP_URL"`
-	AMQPQueueName string `json:"amqp_queue_name" env:"AMQP_QUEUE_NAME"`
+	AMQPUrl       string `json:"amqp_url" yaml:"amqp_url" env:"AMQP_URL"`
+	AMQPQueueName string `json:"amqp_queue_name" yaml:"amqp_queue_name" env:"AMQP_QUEUE_NAME"`
 
 	// AMQP Connection Pool Configuration
 	AMQP AMQPConfig `json:"amqp"`
 
 	// Real-time AMQP configuration
-	EnableRealtimeAMQP   bool   `json:"enable_realtime_amqp" env:"ENABLE_REALTIME_AMQP" default:"false"`
-	RealtimeQueueName    string `json:"realtime_queue_name" env:"REALTIME_QUEUE_NAME" default:"siprec_realtime"`
-	RealtimeExchangeName string `json:"realtime_exchange_name" env:"REALTIME_EXCHANGE_NAME" default:""`
-	RealtimeRoutingKey   string `json:"realtime_routing_key" env:"REALTIME_ROUTING_KEY" default:"siprec.realtime"`
+	EnableRealtimeAMQP   bool   `json:"enable_realtime_amqp" yaml:"enable_realtime_amqp" env:"ENABLE_REALTIME_AMQP" default:"false"`
+	RealtimeQueueName    string `json:"realtime_queue_name" yaml:"realtime_queue_name" env:"REALTIME_QUEUE_NAME" default:"siprec_realtime"`
+	RealtimeExchangeName string `json:"realtime_exchange_name" yaml:"realtime_exchange_name" env:"REALTIME_EXCHANGE_NAME" default:""`
+	RealtimeRoutingKey   string `json:"realtime_routing_key" yaml:"realtime_routing_key" env:"REALTIME_ROUTING_KEY" default:"siprec.realtime"`
 
 	// Real-time AMQP batching
-	RealtimeBatchSize    int           `json:"realtime_batch_size" env:"REALTIME_BATCH_SIZE" default:"10"`
-	RealtimeBatchTimeout time.Duration `json:"realtime_batch_timeout" env:"REALTIME_BATCH_TIMEOUT" default:"1s"`
-	RealtimeQueueSize    int           `json:"realtime_queue_size" env:"REALTIME_QUEUE_SIZE" default:"1000"`
+	RealtimeBatchSize    int           `json:"realtime_batch_size" yaml:"realtime_batch_size" env:"REALTIME_BATCH_SIZE" default:"10"`
+	RealtimeBatchTimeout time.Duration `json:"realtime_batch_timeout" yaml:"realtime_batch_timeout" env:"REALTIME_BATCH_TIMEOUT" default:"1s"`
+	RealtimeQueueSize    int           `json:"realtime_queue_size" yaml:"realtime_queue_size" env:"REALTIME_QUEUE_SIZE" default:"1000"`
 
 	// Real-time event filtering
-	PublishPartialTranscripts bool `json:"publish_partial_transcripts" env:"PUBLISH_PARTIAL_TRANSCRIPTS" default:"true"`
-	PublishFinalTranscripts   bool `json:"publish_final_transcripts" env:"PUBLISH_FINAL_TRANSCRIPTS" default:"true"`
-	PublishSentimentUpdates   bool `json:"publish_sentiment_updates" env:"PUBLISH_SENTIMENT_UPDATES" default:"true"`
-	PublishKeywordDetections  bool `json:"publish_keyword_detections" env:"PUBLISH_KEYWORD_DETECTIONS" default:"true"`
-	PublishSpeakerChanges     bool `json:"publish_speaker_changes" env:"PUBLISH_SPEAKER_CHANGES" default:"true"`
+	PublishPartialTranscripts bool `json:"publish_partial_transcripts" yaml:"publish_partial_transcripts" env:"PUBLISH_PARTIAL_TRANSCRIPTS" default:"true"`
+	PublishFinalTranscripts   bool `json:"publish_final_transcripts" yaml:"publish_final_transcripts" env:"PUBLISH_FINAL_TRANSCRIPTS" default:"true"`
+	PublishSentimentUpdates   bool `json:"publish_sentiment_updates" yaml:"publish_sentiment_updates" env:"PUBLISH_SENTIMENT_UPDATES" default:"true"`
+	PublishKeywordDetections  bool `json:"publish_keyword_detections" yaml:"publish_keyword_detections" env:"PUBLISH_KEYWORD_DETECTIONS" default:"true"`
+	PublishSpeakerChanges     bool `json:"publish_speaker_changes" yaml:"publish_speaker_changes" env:"PUBLISH_SPEAKER_CHANGES" default:"true"`
 
 	// Additional real-time AMQP fan-out targets
-	RealtimeEndpoints []RealtimeAMQPEndpointConfig `json:"realtime_amqp_endpoints"`
+	RealtimeEndpoints []RealtimeAMQPEndpointConfig `json:"realtime_amqp_endpoints" yaml:"realtime_amqp_endpoints"`
 }
 
 // AMQPConfig holds comprehensive AMQP configuration
@@ -860,17 +860,17 @@ type AMQPConfig struct {
 	Hosts             []string      `json:"hosts" env:"AMQP_HOSTS" default:"localhost:5672"`
 	Username          string        `json:"username" env:"AMQP_USERNAME" default:"guest"`
 	Password          string        `json:"password" env:"AMQP_PASSWORD" default:"guest"`
-	VirtualHost       string        `json:"virtual_host" env:"AMQP_VHOST" default:"/"`
-	ConnectionTimeout time.Duration `json:"connection_timeout" env:"AMQP_CONNECTION_TIMEOUT" default:"30s"`
+	VirtualHost       string        `json:"virtual_host" yaml:"virtual_host" env:"AMQP_VHOST" default:"/"`
+	ConnectionTimeout time.Duration `json:"connection_timeout" yaml:"connection_timeout" env:"AMQP_CONNECTION_TIMEOUT" default:"30s"`
 	Heartbeat         time.Duration `json:"heartbeat" env:"AMQP_HEARTBEAT" default:"10s"`
 
 	// Connection Pool Configuration
-	MaxConnections     int           `json:"max_connections" env:"AMQP_MAX_CONNECTIONS" default:"10"`
-	MaxChannelsPerConn int           `json:"max_channels_per_conn" env:"AMQP_MAX_CHANNELS_PER_CONN" default:"100"`
-	ConnectionIdleTime time.Duration `json:"connection_idle_time" env:"AMQP_CONNECTION_IDLE_TIME" default:"5m"`
+	MaxConnections     int           `json:"max_connections" yaml:"max_connections" env:"AMQP_MAX_CONNECTIONS" default:"10"`
+	MaxChannelsPerConn int           `json:"max_channels_per_conn" yaml:"max_channels_per_conn" env:"AMQP_MAX_CHANNELS_PER_CONN" default:"100"`
+	ConnectionIdleTime time.Duration `json:"connection_idle_time" yaml:"connection_idle_time" env:"AMQP_CONNECTION_IDLE_TIME" default:"5m"`
 
 	// Load Balancing Configuration
-	LoadBalancing AMQPLoadBalancingConfig `json:"load_balancing"`
+	LoadBalancing AMQPLoadBalancingConfig `json:"load_balancing" yaml:"load_balancing"`
 
 	// Exchange Configuration
 	Exchanges []AMQPExchangeConfig `json:"exchanges"`
@@ -879,42 +879,42 @@ type AMQPConfig struct {
 	Queues []AMQPQueueConfig `json:"queues"`
 
 	// Message Configuration
-	DefaultExchange   string        `json:"default_exchange" env:"AMQP_DEFAULT_EXCHANGE" default:""`
-	DefaultRoutingKey string        `json:"default_routing_key" env:"AMQP_DEFAULT_ROUTING_KEY"`
-	MessageTTL        time.Duration `json:"message_ttl" env:"AMQP_MESSAGE_TTL" default:"24h"`
-	PublishTimeout    time.Duration `json:"publish_timeout" env:"AMQP_PUBLISH_TIMEOUT" default:"5s"`
-	PublishConfirm    bool          `json:"publish_confirm" env:"AMQP_PUBLISH_CONFIRM" default:"true"`
+	DefaultExchange   string        `json:"default_exchange" yaml:"default_exchange" env:"AMQP_DEFAULT_EXCHANGE" default:""`
+	DefaultRoutingKey string        `json:"default_routing_key" yaml:"default_routing_key" env:"AMQP_DEFAULT_ROUTING_KEY"`
+	MessageTTL        time.Duration `json:"message_ttl" yaml:"message_ttl" env:"AMQP_MESSAGE_TTL" default:"24h"`
+	PublishTimeout    time.Duration `json:"publish_timeout" yaml:"publish_timeout" env:"AMQP_PUBLISH_TIMEOUT" default:"5s"`
+	PublishConfirm    bool          `json:"publish_confirm" yaml:"publish_confirm" env:"AMQP_PUBLISH_CONFIRM" default:"true"`
 
 	// Dead Letter Configuration
-	DeadLetterExchange   string        `json:"dead_letter_exchange" env:"AMQP_DLX" default:"siprec.dlx"`
-	DeadLetterRoutingKey string        `json:"dead_letter_routing_key" env:"AMQP_DLX_ROUTING_KEY" default:"failed"`
-	MaxRetries           int           `json:"max_retries" env:"AMQP_MAX_RETRIES" default:"3"`
-	RetryDelay           time.Duration `json:"retry_delay" env:"AMQP_RETRY_DELAY" default:"30s"`
+	DeadLetterExchange   string        `json:"dead_letter_exchange" yaml:"dead_letter_exchange" env:"AMQP_DLX" default:"siprec.dlx"`
+	DeadLetterRoutingKey string        `json:"dead_letter_routing_key" yaml:"dead_letter_routing_key" env:"AMQP_DLX_ROUTING_KEY" default:"failed"`
+	MaxRetries           int           `json:"max_retries" yaml:"max_retries" env:"AMQP_MAX_RETRIES" default:"3"`
+	RetryDelay           time.Duration `json:"retry_delay" yaml:"retry_delay" env:"AMQP_RETRY_DELAY" default:"30s"`
 
 	// Quality of Service Configuration
-	PrefetchCount int  `json:"prefetch_count" env:"AMQP_PREFETCH_COUNT" default:"10"`
-	PrefetchSize  int  `json:"prefetch_size" env:"AMQP_PREFETCH_SIZE" default:"0"`
-	GlobalQos     bool `json:"global_qos" env:"AMQP_GLOBAL_QOS" default:"false"`
+	PrefetchCount int  `json:"prefetch_count" yaml:"prefetch_count" env:"AMQP_PREFETCH_COUNT" default:"10"`
+	PrefetchSize  int  `json:"prefetch_size" yaml:"prefetch_size" env:"AMQP_PREFETCH_SIZE" default:"0"`
+	GlobalQos     bool `json:"global_qos" yaml:"global_qos" env:"AMQP_GLOBAL_QOS" default:"false"`
 
 	// Security Configuration
 	TLS AMQPTLSConfig `json:"tls"`
 
 	// Monitoring Configuration
-	EnableMetrics   bool          `json:"enable_metrics" env:"AMQP_ENABLE_METRICS" default:"true"`
-	MetricsInterval time.Duration `json:"metrics_interval" env:"AMQP_METRICS_INTERVAL" default:"30s"`
+	EnableMetrics   bool          `json:"enable_metrics" yaml:"enable_metrics" env:"AMQP_ENABLE_METRICS" default:"true"`
+	MetricsInterval time.Duration `json:"metrics_interval" yaml:"metrics_interval" env:"AMQP_METRICS_INTERVAL" default:"30s"`
 
 	// Reconnection Configuration
-	ReconnectDelay       time.Duration `json:"reconnect_delay" env:"AMQP_RECONNECT_DELAY" default:"5s"`
-	MaxReconnectDelay    time.Duration `json:"max_reconnect_delay" env:"AMQP_MAX_RECONNECT_DELAY" default:"30s"`
-	ReconnectMultiplier  float64       `json:"reconnect_multiplier" env:"AMQP_RECONNECT_MULTIPLIER" default:"2.0"`
-	MaxReconnectAttempts int           `json:"max_reconnect_attempts" env:"AMQP_MAX_RECONNECT_ATTEMPTS" default:"0"`
+	ReconnectDelay       time.Duration `json:"reconnect_delay" yaml:"reconnect_delay" env:"AMQP_RECONNECT_DELAY" default:"5s"`
+	MaxReconnectDelay    time.Duration `json:"max_reconnect_delay" yaml:"max_reconnect_delay" env:"AMQP_MAX_RECONNECT_DELAY" default:"30s"`
+	ReconnectMultiplier  float64       `json:"reconnect_multiplier" yaml:"reconnect_multiplier" env:"AMQP_RECONNECT_MULTIPLIER" default:"2.0"`
+	MaxReconnectAttempts int           `json:"max_reconnect_attempts" yaml:"max_reconnect_attempts" env:"AMQP_MAX_RECONNECT_ATTEMPTS" default:"0"`
 }
 
 // AMQPLoadBalancingConfig holds load balancing configuration
 type AMQPLoadBalancingConfig struct {
 	Enabled     bool   `json:"enabled" env:"AMQP_LB_ENABLED" default:"true"`
 	Strategy    string `json:"strategy" env:"AMQP_LB_STRATEGY" default:"round_robin"`
-	HealthCheck bool   `json:"health_check" env:"AMQP_LB_HEALTH_CHECK" default:"true"`
+	HealthCheck bool   `json:"health_check" yaml:"health_check" env:"AMQP_LB_HEALTH_CHECK" default:"true"`
 }
 
 // AMQPExchangeConfig holds exchange configuration
@@ -922,9 +922,9 @@ type AMQPExchangeConfig struct {
 	Name       string                 `json:"name"`
 	Type       string                 `json:"type" default:"direct"`
 	Durable    bool                   `json:"durable" default:"true"`
-	AutoDelete bool                   `json:"auto_delete" default:"false"`
+	AutoDelete bool                   `json:"auto_delete" yaml:"auto_delete" default:"false"`
 	Internal   bool                   `json:"internal" default:"false"`
-	NoWait     bool                   `json:"no_wait" default:"false"`
+	NoWait     bool                   `json:"no_wait" yaml:"no_wait" default:"false"`
 	Arguments  map[string]interface{} `json:"arguments"`
 }
 
@@ -932,9 +932,9 @@ type AMQPExchangeConfig struct {
 type AMQPQueueConfig struct {
 	Name       string                 `json:"name"`
 	Durable    bool                   `json:"durable" default:"true"`
-	AutoDelete bool                   `json:"auto_delete" default:"false"`
+	AutoDelete bool                   `json:"auto_delete" yaml:"auto_delete" default:"false"`
 	Exclusive  bool                   `json:"exclusive" default:"false"`
-	NoWait     bool                   `json:"no_wait" default:"false"`
+	NoWait     bool                   `json:"no_wait" yaml:"no_wait" default:"false"`
 	Arguments  map[string]interface{} `json:"arguments"`
 
 	// Binding configuration
@@ -944,33 +944,33 @@ type AMQPQueueConfig struct {
 // AMQPBindingConfig holds queue binding configuration
 type AMQPBindingConfig struct {
 	Exchange   string                 `json:"exchange"`
-	RoutingKey string                 `json:"routing_key"`
-	NoWait     bool                   `json:"no_wait" default:"false"`
+	RoutingKey string                 `json:"routing_key" yaml:"routing_key"`
+	NoWait     bool                   `json:"no_wait" yaml:"no_wait" default:"false"`
 	Arguments  map[string]interface{} `json:"arguments"`
 }
 
 // AMQPTLSConfig holds TLS configuration for AMQP
 type AMQPTLSConfig struct {
 	Enabled    bool   `json:"enabled" env:"AMQP_TLS_ENABLED" default:"false"`
-	CertFile   string `json:"cert_file" env:"AMQP_TLS_CERT_FILE"`
-	KeyFile    string `json:"key_file" env:"AMQP_TLS_KEY_FILE"`
-	CAFile     string `json:"ca_file" env:"AMQP_TLS_CA_FILE"`
-	SkipVerify bool   `json:"skip_verify" env:"AMQP_TLS_SKIP_VERIFY" default:"false"`
+	CertFile   string `json:"cert_file" yaml:"cert_file" env:"AMQP_TLS_CERT_FILE"`
+	KeyFile    string `json:"key_file" yaml:"key_file" env:"AMQP_TLS_KEY_FILE"`
+	CAFile     string `json:"ca_file" yaml:"ca_file" env:"AMQP_TLS_CA_FILE"`
+	SkipVerify bool   `json:"skip_verify" yaml:"skip_verify" env:"AMQP_TLS_SKIP_VERIFY" default:"false"`
 }
 
 // RealtimeAMQPEndpointConfig configures an additional AMQP sink for live transcriptions.
 type RealtimeAMQPEndpointConfig struct {
 	Name           string        `json:"name"`
 	Enabled        bool          `json:"enabled" default:"true"`
-	UseEnhanced    bool          `json:"use_enhanced" default:"true"`
+	UseEnhanced    bool          `json:"use_enhanced" yaml:"use_enhanced" default:"true"`
 	URL            string        `json:"url"`
-	QueueName      string        `json:"queue_name"`
-	ExchangeName   string        `json:"exchange_name"`
-	RoutingKey     string        `json:"routing_key"`
+	QueueName      string        `json:"queue_name" yaml:"queue_name"`
+	ExchangeName   string        `json:"exchange_name" yaml:"exchange_name"`
+	RoutingKey     string        `json:"routing_key" yaml:"routing_key"`
 	AMQP           AMQPConfig    `json:"amqp"`
 	TLS            AMQPTLSConfig `json:"tls"`
-	PublishPartial *bool         `json:"publish_partial"`
-	PublishFinal   *bool         `json:"publish_final"`
+	PublishPartial *bool         `json:"publish_partial" yaml:"publish_partial"`
+	PublishFinal   *bool         `json:"publish_final" yaml:"publish_final"`
 }
 
 // CircuitBreakerConfig holds circuit breaker configurations
@@ -979,28 +979,28 @@ type CircuitBreakerConfig struct {
 	Enabled bool `json:"enabled" env:"CIRCUIT_BREAKER_ENABLED" default:"true"`
 
 	// STT circuit breaker settings
-	STTFailureThreshold int64         `json:"stt_failure_threshold" env:"STT_CB_FAILURE_THRESHOLD" default:"3"`
-	STTTimeout          time.Duration `json:"stt_timeout" env:"STT_CB_TIMEOUT" default:"30s"`
-	STTRequestTimeout   time.Duration `json:"stt_request_timeout" env:"STT_CB_REQUEST_TIMEOUT" default:"45s"`
+	STTFailureThreshold int64         `json:"stt_failure_threshold" yaml:"stt_failure_threshold" env:"STT_CB_FAILURE_THRESHOLD" default:"3"`
+	STTTimeout          time.Duration `json:"stt_timeout" yaml:"stt_timeout" env:"STT_CB_TIMEOUT" default:"30s"`
+	STTRequestTimeout   time.Duration `json:"stt_request_timeout" yaml:"stt_request_timeout" env:"STT_CB_REQUEST_TIMEOUT" default:"45s"`
 
 	// AMQP circuit breaker settings
-	AMQPFailureThreshold int64         `json:"amqp_failure_threshold" env:"AMQP_CB_FAILURE_THRESHOLD" default:"5"`
-	AMQPTimeout          time.Duration `json:"amqp_timeout" env:"AMQP_CB_TIMEOUT" default:"60s"`
-	AMQPRequestTimeout   time.Duration `json:"amqp_request_timeout" env:"AMQP_CB_REQUEST_TIMEOUT" default:"10s"`
+	AMQPFailureThreshold int64         `json:"amqp_failure_threshold" yaml:"amqp_failure_threshold" env:"AMQP_CB_FAILURE_THRESHOLD" default:"5"`
+	AMQPTimeout          time.Duration `json:"amqp_timeout" yaml:"amqp_timeout" env:"AMQP_CB_TIMEOUT" default:"60s"`
+	AMQPRequestTimeout   time.Duration `json:"amqp_request_timeout" yaml:"amqp_request_timeout" env:"AMQP_CB_REQUEST_TIMEOUT" default:"10s"`
 
 	// Redis circuit breaker settings
-	RedisFailureThreshold int64         `json:"redis_failure_threshold" env:"REDIS_CB_FAILURE_THRESHOLD" default:"8"`
-	RedisTimeout          time.Duration `json:"redis_timeout" env:"REDIS_CB_TIMEOUT" default:"20s"`
-	RedisRequestTimeout   time.Duration `json:"redis_request_timeout" env:"REDIS_CB_REQUEST_TIMEOUT" default:"5s"`
+	RedisFailureThreshold int64         `json:"redis_failure_threshold" yaml:"redis_failure_threshold" env:"REDIS_CB_FAILURE_THRESHOLD" default:"8"`
+	RedisTimeout          time.Duration `json:"redis_timeout" yaml:"redis_timeout" env:"REDIS_CB_TIMEOUT" default:"20s"`
+	RedisRequestTimeout   time.Duration `json:"redis_request_timeout" yaml:"redis_request_timeout" env:"REDIS_CB_REQUEST_TIMEOUT" default:"5s"`
 
 	// HTTP circuit breaker settings
-	HTTPFailureThreshold int64         `json:"http_failure_threshold" env:"HTTP_CB_FAILURE_THRESHOLD" default:"5"`
-	HTTPTimeout          time.Duration `json:"http_timeout" env:"HTTP_CB_TIMEOUT" default:"45s"`
-	HTTPRequestTimeout   time.Duration `json:"http_request_timeout" env:"HTTP_CB_REQUEST_TIMEOUT" default:"30s"`
+	HTTPFailureThreshold int64         `json:"http_failure_threshold" yaml:"http_failure_threshold" env:"HTTP_CB_FAILURE_THRESHOLD" default:"5"`
+	HTTPTimeout          time.Duration `json:"http_timeout" yaml:"http_timeout" env:"HTTP_CB_TIMEOUT" default:"45s"`
+	HTTPRequestTimeout   time.Duration `json:"http_request_timeout" yaml:"http_request_timeout" env:"HTTP_CB_REQUEST_TIMEOUT" default:"30s"`
 
 	// Monitoring settings
-	MonitoringEnabled  bool          `json:"monitoring_enabled" env:"CB_MONITORING_ENABLED" default:"true"`
-	MonitoringInterval time.Duration `json:"monitoring_interval" env:"CB_MONITORING_INTERVAL" default:"30s"`
+	MonitoringEnabled  bool          `json:"monitoring_enabled" yaml:"monitoring_enabled" env:"CB_MONITORING_ENABLED" default:"true"`
+	MonitoringInterval time.Duration `json:"monitoring_interval" yaml:"monitoring_interval" env:"CB_MONITORING_INTERVAL" default:"30s"`
 }
 
 // RedundancyConfig holds session redundancy configurations
@@ -1009,39 +1009,39 @@ type RedundancyConfig struct {
 	Enabled bool `json:"enabled" env:"ENABLE_REDUNDANCY" default:"true"`
 
 	// Session timeout
-	SessionTimeout time.Duration `json:"session_timeout" env:"SESSION_TIMEOUT" default:"30s"`
+	SessionTimeout time.Duration `json:"session_timeout" yaml:"session_timeout" env:"SESSION_TIMEOUT" default:"30s"`
 
 	// Session check interval
-	SessionCheckInterval time.Duration `json:"session_check_interval" env:"SESSION_CHECK_INTERVAL" default:"10s"`
+	SessionCheckInterval time.Duration `json:"session_check_interval" yaml:"session_check_interval" env:"SESSION_CHECK_INTERVAL" default:"10s"`
 
 	// Storage type for redundancy (memory, redis)
-	StorageType string `json:"storage_type" env:"REDUNDANCY_STORAGE_TYPE" default:"memory"`
+	StorageType string `json:"storage_type" yaml:"storage_type" env:"REDUNDANCY_STORAGE_TYPE" default:"memory"`
 }
 
 // EncryptionConfig holds the configuration for encryption features
 type EncryptionConfig struct {
 	// Enable/disable encryption
-	EnableRecordingEncryption bool `json:"enable_recording_encryption" env:"ENABLE_RECORDING_ENCRYPTION" default:"false"`
-	EnableMetadataEncryption  bool `json:"enable_metadata_encryption" env:"ENABLE_METADATA_ENCRYPTION" default:"false"`
+	EnableRecordingEncryption bool `json:"enable_recording_encryption" yaml:"enable_recording_encryption" env:"ENABLE_RECORDING_ENCRYPTION" default:"false"`
+	EnableMetadataEncryption  bool `json:"enable_metadata_encryption" yaml:"enable_metadata_encryption" env:"ENABLE_METADATA_ENCRYPTION" default:"false"`
 
 	// Algorithm configuration
 	Algorithm           string `json:"algorithm" env:"ENCRYPTION_ALGORITHM" default:"AES-256-GCM"`
-	KeyDerivationMethod string `json:"key_derivation_method" env:"KEY_DERIVATION_METHOD" default:"PBKDF2"`
+	KeyDerivationMethod string `json:"key_derivation_method" yaml:"key_derivation_method" env:"KEY_DERIVATION_METHOD" default:"PBKDF2"`
 
 	// Key management
-	MasterKeyPath       string        `json:"master_key_path" env:"MASTER_KEY_PATH" default:"./keys"`
-	KeyRotationInterval time.Duration `json:"key_rotation_interval" env:"KEY_ROTATION_INTERVAL" default:"24h"`
-	KeyBackupEnabled    bool          `json:"key_backup_enabled" env:"KEY_BACKUP_ENABLED" default:"true"`
-	BackupPassword      string        `json:"backup_password" env:"ENCRYPTION_BACKUP_PASSWORD"`
+	MasterKeyPath       string        `json:"master_key_path" yaml:"master_key_path" env:"MASTER_KEY_PATH" default:"./keys"`
+	KeyRotationInterval time.Duration `json:"key_rotation_interval" yaml:"key_rotation_interval" env:"KEY_ROTATION_INTERVAL" default:"24h"`
+	KeyBackupEnabled    bool          `json:"key_backup_enabled" yaml:"key_backup_enabled" env:"KEY_BACKUP_ENABLED" default:"true"`
+	BackupPassword      string        `json:"backup_password" yaml:"backup_password" env:"ENCRYPTION_BACKUP_PASSWORD"`
 
 	// Security parameters
-	KeySize          int `json:"key_size" env:"ENCRYPTION_KEY_SIZE" default:"32"`
-	NonceSize        int `json:"nonce_size" env:"ENCRYPTION_NONCE_SIZE" default:"12"`
-	SaltSize         int `json:"salt_size" env:"ENCRYPTION_SALT_SIZE" default:"32"`
-	PBKDF2Iterations int `json:"pbkdf2_iterations" env:"PBKDF2_ITERATIONS" default:"100000"`
+	KeySize          int `json:"key_size" yaml:"key_size" env:"ENCRYPTION_KEY_SIZE" default:"32"`
+	NonceSize        int `json:"nonce_size" yaml:"nonce_size" env:"ENCRYPTION_NONCE_SIZE" default:"12"`
+	SaltSize         int `json:"salt_size" yaml:"salt_size" env:"ENCRYPTION_SALT_SIZE" default:"32"`
+	PBKDF2Iterations int `json:"pbkdf2_iterations" yaml:"pbkdf2_iterations" env:"PBKDF2_ITERATIONS" default:"100000"`
 
 	// Storage encryption
-	EncryptionKeyStore string `json:"encryption_key_store" env:"ENCRYPTION_KEY_STORE" default:"memory"`
+	EncryptionKeyStore string `json:"encryption_key_store" yaml:"encryption_key_store" env:"ENCRYPTION_KEY_STORE" default:"memory"`
 }
 
 // AsyncSTTConfig holds async STT processing configurations
@@ -1050,26 +1050,26 @@ type AsyncSTTConfig struct {
 	Enabled bool `json:"enabled" env:"STT_ASYNC_ENABLED" default:"true"`
 
 	// Worker configuration
-	WorkerCount  int           `json:"worker_count" env:"STT_WORKER_COUNT" default:"3"`
-	MaxRetries   int           `json:"max_retries" env:"STT_MAX_RETRIES" default:"3"`
-	RetryBackoff time.Duration `json:"retry_backoff" env:"STT_RETRY_BACKOFF" default:"30s"`
-	JobTimeout   time.Duration `json:"job_timeout" env:"STT_JOB_TIMEOUT" default:"300s"`
+	WorkerCount  int           `json:"worker_count" yaml:"worker_count" env:"STT_WORKER_COUNT" default:"3"`
+	MaxRetries   int           `json:"max_retries" yaml:"max_retries" env:"STT_MAX_RETRIES" default:"3"`
+	RetryBackoff time.Duration `json:"retry_backoff" yaml:"retry_backoff" env:"STT_RETRY_BACKOFF" default:"30s"`
+	JobTimeout   time.Duration `json:"job_timeout" yaml:"job_timeout" env:"STT_JOB_TIMEOUT" default:"300s"`
 
 	// Queue configuration
-	QueueBufferSize      int           `json:"queue_buffer_size" env:"STT_QUEUE_BUFFER_SIZE" default:"1000"`
-	BatchSize            int           `json:"batch_size" env:"STT_BATCH_SIZE" default:"10"`
-	BatchTimeout         time.Duration `json:"batch_timeout" env:"STT_BATCH_TIMEOUT" default:"60s"`
-	EnablePrioritization bool          `json:"enable_prioritization" env:"STT_ENABLE_PRIORITIZATION" default:"true"`
+	QueueBufferSize      int           `json:"queue_buffer_size" yaml:"queue_buffer_size" env:"STT_QUEUE_BUFFER_SIZE" default:"1000"`
+	BatchSize            int           `json:"batch_size" yaml:"batch_size" env:"STT_BATCH_SIZE" default:"10"`
+	BatchTimeout         time.Duration `json:"batch_timeout" yaml:"batch_timeout" env:"STT_BATCH_TIMEOUT" default:"60s"`
+	EnablePrioritization bool          `json:"enable_prioritization" yaml:"enable_prioritization" env:"STT_ENABLE_PRIORITIZATION" default:"true"`
 
 	// Resource limits
-	MaxConcurrentJobs int `json:"max_concurrent_jobs" env:"STT_MAX_CONCURRENT_JOBS" default:"50"`
+	MaxConcurrentJobs int `json:"max_concurrent_jobs" yaml:"max_concurrent_jobs" env:"STT_MAX_CONCURRENT_JOBS" default:"50"`
 
 	// Cleanup configuration
-	CleanupInterval  time.Duration `json:"cleanup_interval" env:"STT_CLEANUP_INTERVAL" default:"300s"`
-	JobRetentionTime time.Duration `json:"job_retention_time" env:"STT_JOB_RETENTION_TIME" default:"24h"`
+	CleanupInterval  time.Duration `json:"cleanup_interval" yaml:"cleanup_interval" env:"STT_CLEANUP_INTERVAL" default:"300s"`
+	JobRetentionTime time.Duration `json:"job_retention_time" yaml:"job_retention_time" env:"STT_JOB_RETENTION_TIME" default:"24h"`
 
 	// Cost tracking
-	EnableCostTracking bool `json:"enable_cost_tracking" env:"STT_ENABLE_COST_TRACKING" default:"true"`
+	EnableCostTracking bool `json:"enable_cost_tracking" yaml:"enable_cost_tracking" env:"STT_ENABLE_COST_TRACKING" default:"true"`
 }
 
 // HotReloadConfig holds configuration hot-reload settings
@@ -1078,14 +1078,14 @@ type HotReloadConfig struct {
 	Enabled bool `json:"enabled" env:"CONFIG_HOTRELOAD_ENABLED" default:"true"`
 
 	// Debounce time for configuration changes
-	DebounceTime time.Duration `json:"debounce_time" env:"CONFIG_HOTRELOAD_DEBOUNCE" default:"2s"`
+	DebounceTime time.Duration `json:"debounce_time" yaml:"debounce_time" env:"CONFIG_HOTRELOAD_DEBOUNCE" default:"2s"`
 
 	// Maximum time allowed for reload operation
-	MaxReloadTime time.Duration `json:"max_reload_time" env:"CONFIG_HOTRELOAD_MAX_TIME" default:"30s"`
+	MaxReloadTime time.Duration `json:"max_reload_time" yaml:"max_reload_time" env:"CONFIG_HOTRELOAD_MAX_TIME" default:"30s"`
 
 	// Backup configuration
-	BackupEnabled bool   `json:"backup_enabled" env:"CONFIG_BACKUP_ENABLED" default:"true"`
-	BackupDir     string `json:"backup_dir" env:"CONFIG_BACKUP_DIR" default:"./config_backups"`
+	BackupEnabled bool   `json:"backup_enabled" yaml:"backup_enabled" env:"CONFIG_BACKUP_ENABLED" default:"true"`
+	BackupDir     string `json:"backup_dir" yaml:"backup_dir" env:"CONFIG_BACKUP_DIR" default:"./config_backups"`
 }
 
 // PerformanceConfig holds performance monitoring and optimization settings
@@ -1094,18 +1094,18 @@ type PerformanceConfig struct {
 	Enabled bool `json:"enabled" env:"PERFORMANCE_MONITORING_ENABLED" default:"true"`
 
 	// Performance monitoring interval
-	MonitorInterval time.Duration `json:"monitor_interval" env:"PERFORMANCE_MONITOR_INTERVAL" default:"30s"`
+	MonitorInterval time.Duration `json:"monitor_interval" yaml:"monitor_interval" env:"PERFORMANCE_MONITOR_INTERVAL" default:"30s"`
 
 	// Memory management settings
-	GCThresholdMB int64 `json:"gc_threshold_mb" env:"PERFORMANCE_GC_THRESHOLD_MB" default:"100"`
-	MemoryLimitMB int64 `json:"memory_limit_mb" env:"PERFORMANCE_MEMORY_LIMIT_MB" default:"512"`
+	GCThresholdMB int64 `json:"gc_threshold_mb" yaml:"gc_threshold_mb" env:"PERFORMANCE_GC_THRESHOLD_MB" default:"100"`
+	MemoryLimitMB int64 `json:"memory_limit_mb" yaml:"memory_limit_mb" env:"PERFORMANCE_MEMORY_LIMIT_MB" default:"512"`
 
 	// CPU monitoring
-	CPULimit float64 `json:"cpu_limit" env:"PERFORMANCE_CPU_LIMIT" default:"80.0"`
+	CPULimit float64 `json:"cpu_limit" yaml:"cpu_limit" env:"PERFORMANCE_CPU_LIMIT" default:"80.0"`
 
 	// Optimization settings
-	EnableAutoGC    bool `json:"enable_auto_gc" env:"PERFORMANCE_ENABLE_AUTO_GC" default:"true"`
-	GCTargetPercent int  `json:"gc_target_percent" env:"PERFORMANCE_GC_TARGET_PERCENT" default:"50"`
+	EnableAutoGC    bool `json:"enable_auto_gc" yaml:"enable_auto_gc" env:"PERFORMANCE_ENABLE_AUTO_GC" default:"true"`
+	GCTargetPercent int  `json:"gc_target_percent" yaml:"gc_target_percent" env:"PERFORMANCE_GC_TARGET_PERCENT" default:"50"`
 }
 
 // PauseResumeConfig holds configuration for pause/resume functionality
@@ -1114,28 +1114,28 @@ type PauseResumeConfig struct {
 	Enabled bool `json:"enabled" env:"PAUSE_RESUME_ENABLED" default:"false"`
 
 	// Whether to pause recording when API is called
-	PauseRecording bool `json:"pause_recording" env:"PAUSE_RECORDING" default:"true"`
+	PauseRecording bool `json:"pause_recording" yaml:"pause_recording" env:"PAUSE_RECORDING" default:"true"`
 
 	// Whether to pause transcription when API is called
-	PauseTranscription bool `json:"pause_transcription" env:"PAUSE_TRANSCRIPTION" default:"true"`
+	PauseTranscription bool `json:"pause_transcription" yaml:"pause_transcription" env:"PAUSE_TRANSCRIPTION" default:"true"`
 
 	// Whether to send notification events when paused/resumed
-	SendNotifications bool `json:"send_notifications" env:"PAUSE_RESUME_NOTIFICATIONS" default:"true"`
+	SendNotifications bool `json:"send_notifications" yaml:"send_notifications" env:"PAUSE_RESUME_NOTIFICATIONS" default:"true"`
 
 	// Maximum pause duration (0 = unlimited)
-	MaxPauseDuration time.Duration `json:"max_pause_duration" env:"MAX_PAUSE_DURATION" default:"0"`
+	MaxPauseDuration time.Duration `json:"max_pause_duration" yaml:"max_pause_duration" env:"MAX_PAUSE_DURATION" default:"0"`
 
 	// Whether to auto-resume after max duration
-	AutoResume bool `json:"auto_resume" env:"PAUSE_AUTO_RESUME" default:"false"`
+	AutoResume bool `json:"auto_resume" yaml:"auto_resume" env:"PAUSE_AUTO_RESUME" default:"false"`
 
 	// Whether to allow pause/resume per session or globally
-	PerSession bool `json:"per_session" env:"PAUSE_RESUME_PER_SESSION" default:"true"`
+	PerSession bool `json:"per_session" yaml:"per_session" env:"PAUSE_RESUME_PER_SESSION" default:"true"`
 
 	// API authentication required
-	RequireAuth bool `json:"require_auth" env:"PAUSE_RESUME_REQUIRE_AUTH" default:"true"`
+	RequireAuth bool `json:"require_auth" yaml:"require_auth" env:"PAUSE_RESUME_REQUIRE_AUTH" default:"true"`
 
 	// API key for authentication (if RequireAuth is true)
-	APIKey string `json:"api_key" env:"PAUSE_RESUME_API_KEY"`
+	APIKey string `json:"api_key" yaml:"api_key" env:"PAUSE_RESUME_API_KEY"`
 }
 
 // AnalyticsConfig controls analytics persistence and exports
@@ -1157,28 +1157,28 @@ type PIIConfig struct {
 	Enabled bool `json:"enabled" env:"PII_DETECTION_ENABLED" default:"false"`
 
 	// Types of PII to detect (comma-separated: ssn,credit_card,phone,email)
-	EnabledTypes []string `json:"enabled_types" env:"PII_ENABLED_TYPES" default:"ssn,credit_card"`
+	EnabledTypes []string `json:"enabled_types" yaml:"enabled_types" env:"PII_ENABLED_TYPES" default:"ssn,credit_card"`
 
 	// Character to use for redaction
-	RedactionChar string `json:"redaction_char" env:"PII_REDACTION_CHAR" default:"*"`
+	RedactionChar string `json:"redaction_char" yaml:"redaction_char" env:"PII_REDACTION_CHAR" default:"*"`
 
 	// Whether to preserve format in redaction (e.g., XXX-XX-1234)
-	PreserveFormat bool `json:"preserve_format" env:"PII_PRESERVE_FORMAT" default:"true"`
+	PreserveFormat bool `json:"preserve_format" yaml:"preserve_format" env:"PII_PRESERVE_FORMAT" default:"true"`
 
 	// Context length around detected PII for logging
-	ContextLength int `json:"context_length" env:"PII_CONTEXT_LENGTH" default:"20"`
+	ContextLength int `json:"context_length" yaml:"context_length" env:"PII_CONTEXT_LENGTH" default:"20"`
 
 	// Whether to apply PII detection to transcriptions
-	ApplyToTranscriptions bool `json:"apply_to_transcriptions" env:"PII_APPLY_TO_TRANSCRIPTIONS" default:"true"`
+	ApplyToTranscriptions bool `json:"apply_to_transcriptions" yaml:"apply_to_transcriptions" env:"PII_APPLY_TO_TRANSCRIPTIONS" default:"true"`
 
 	// Whether to apply PII detection to audio recordings
-	ApplyToRecordings bool `json:"apply_to_recordings" env:"PII_APPLY_TO_RECORDINGS" default:"false"`
+	ApplyToRecordings bool `json:"apply_to_recordings" yaml:"apply_to_recordings" env:"PII_APPLY_TO_RECORDINGS" default:"false"`
 
 	// Whether to apply PII detection to CDR fields (CallerID, CalleeID)
-	ApplyToCDR bool `json:"apply_to_cdr" env:"PII_APPLY_TO_CDR" default:"false"`
+	ApplyToCDR bool `json:"apply_to_cdr" yaml:"apply_to_cdr" env:"PII_APPLY_TO_CDR" default:"false"`
 
 	// Log level for PII detection events (debug, info, warn, error)
-	LogLevel string `json:"log_level" env:"PII_LOG_LEVEL" default:"info"`
+	LogLevel string `json:"log_level" yaml:"log_level" env:"PII_LOG_LEVEL" default:"info"`
 }
 
 // AuthConfig holds authentication and authorization configuration
@@ -1187,22 +1187,22 @@ type AuthConfig struct {
 	Enabled bool `json:"enabled" env:"AUTH_ENABLED" default:"false"`
 
 	// JWT secret key for token signing
-	JWTSecret string `json:"jwt_secret" env:"AUTH_JWT_SECRET"`
+	JWTSecret string `json:"jwt_secret" yaml:"jwt_secret" env:"AUTH_JWT_SECRET"`
 
 	// JWT issuer
-	JWTIssuer string `json:"jwt_issuer" env:"AUTH_JWT_ISSUER" default:"siprec-server"`
+	JWTIssuer string `json:"jwt_issuer" yaml:"jwt_issuer" env:"AUTH_JWT_ISSUER" default:"siprec-server"`
 
 	// Token expiry duration
-	TokenExpiry time.Duration `json:"token_expiry" env:"AUTH_TOKEN_EXPIRY" default:"24h"`
+	TokenExpiry time.Duration `json:"token_expiry" yaml:"token_expiry" env:"AUTH_TOKEN_EXPIRY" default:"24h"`
 
 	// Whether API key authentication is enabled
-	EnableAPIKeys bool `json:"enable_api_keys" env:"AUTH_ENABLE_API_KEYS" default:"true"`
+	EnableAPIKeys bool `json:"enable_api_keys" yaml:"enable_api_keys" env:"AUTH_ENABLE_API_KEYS" default:"true"`
 
 	// Default admin username
-	AdminUsername string `json:"admin_username" env:"AUTH_ADMIN_USERNAME" default:"admin"`
+	AdminUsername string `json:"admin_username" yaml:"admin_username" env:"AUTH_ADMIN_USERNAME" default:"admin"`
 
 	// Default admin password (only used if not already set)
-	AdminPassword string `json:"admin_password" env:"AUTH_ADMIN_PASSWORD"`
+	AdminPassword string `json:"admin_password" yaml:"admin_password" env:"AUTH_ADMIN_PASSWORD"`
 
 	// SIP Authentication configuration
 	SIP SIPAuthConfig `json:"sip"`
@@ -1217,13 +1217,13 @@ type SIPAuthConfig struct {
 	Realm string `json:"realm" env:"SIP_AUTH_REALM" default:"siprec.local"`
 
 	// Nonce timeout in seconds
-	NonceTimeout int `json:"nonce_timeout" env:"SIP_AUTH_NONCE_TIMEOUT" default:"300"`
+	NonceTimeout int `json:"nonce_timeout" yaml:"nonce_timeout" env:"SIP_AUTH_NONCE_TIMEOUT" default:"300"`
 
 	// SIP users for digest authentication (format: "user1:pass1,user2:pass2")
 	Users string `json:"users" env:"SIP_AUTH_USERS"`
 
 	// IP-based access control
-	IPAccess SIPIPAccessConfig `json:"ip_access"`
+	IPAccess SIPIPAccessConfig `json:"ip_access" yaml:"ip_access"`
 }
 
 // SIPIPAccessConfig holds IP-based access control configuration
@@ -1232,19 +1232,19 @@ type SIPIPAccessConfig struct {
 	Enabled bool `json:"enabled" env:"SIP_IP_ACCESS_ENABLED" default:"false"`
 
 	// Default policy: true = allow all except blocked, false = block all except allowed
-	DefaultAllow bool `json:"default_allow" env:"SIP_IP_DEFAULT_ALLOW" default:"true"`
+	DefaultAllow bool `json:"default_allow" yaml:"default_allow" env:"SIP_IP_DEFAULT_ALLOW" default:"true"`
 
 	// Comma-separated list of allowed IP addresses
-	AllowedIPs string `json:"allowed_ips" env:"SIP_IP_ALLOWED_IPS"`
+	AllowedIPs string `json:"allowed_ips" yaml:"allowed_ips" env:"SIP_IP_ALLOWED_IPS"`
 
 	// Comma-separated list of allowed networks (CIDR notation)
-	AllowedNetworks string `json:"allowed_networks" env:"SIP_IP_ALLOWED_NETWORKS"`
+	AllowedNetworks string `json:"allowed_networks" yaml:"allowed_networks" env:"SIP_IP_ALLOWED_NETWORKS"`
 
 	// Comma-separated list of blocked IP addresses
-	BlockedIPs string `json:"blocked_ips" env:"SIP_IP_BLOCKED_IPS"`
+	BlockedIPs string `json:"blocked_ips" yaml:"blocked_ips" env:"SIP_IP_BLOCKED_IPS"`
 
 	// Comma-separated list of blocked networks (CIDR notation)
-	BlockedNetworks string `json:"blocked_networks" env:"SIP_IP_BLOCKED_NETWORKS"`
+	BlockedNetworks string `json:"blocked_networks" yaml:"blocked_networks" env:"SIP_IP_BLOCKED_NETWORKS"`
 }
 
 // AlertingConfig holds alerting system configuration
@@ -1253,7 +1253,7 @@ type AlertingConfig struct {
 	Enabled bool `json:"enabled" env:"ALERTING_ENABLED" default:"false"`
 
 	// Alert evaluation interval
-	EvaluationInterval time.Duration `json:"evaluation_interval" env:"ALERTING_EVALUATION_INTERVAL" default:"30s"`
+	EvaluationInterval time.Duration `json:"evaluation_interval" yaml:"evaluation_interval" env:"ALERTING_EVALUATION_INTERVAL" default:"30s"`
 }
 
 // RateLimitConfig holds rate limiting configuration
@@ -1262,26 +1262,26 @@ type RateLimitConfig struct {
 	Enabled bool `json:"enabled" env:"RATE_LIMIT_ENABLED" default:"false"`
 
 	// RequestsPerSecond is the sustained rate of HTTP requests allowed per second per client
-	RequestsPerSecond float64 `json:"requests_per_second" env:"RATE_LIMIT_RPS" default:"100"`
+	RequestsPerSecond float64 `json:"requests_per_second" yaml:"requests_per_second" env:"RATE_LIMIT_RPS" default:"100"`
 
 	// BurstSize is the maximum number of HTTP requests allowed in a burst
-	BurstSize int `json:"burst_size" env:"RATE_LIMIT_BURST" default:"200"`
+	BurstSize int `json:"burst_size" yaml:"burst_size" env:"RATE_LIMIT_BURST" default:"200"`
 
 	// BlockDuration is how long to block a client after exceeding limits
-	BlockDuration time.Duration `json:"block_duration" env:"RATE_LIMIT_BLOCK_DURATION" default:"1m"`
+	BlockDuration time.Duration `json:"block_duration" yaml:"block_duration" env:"RATE_LIMIT_BLOCK_DURATION" default:"1m"`
 
 	// WhitelistedIPs is a comma-separated list of IPs/CIDRs that bypass rate limiting
-	WhitelistedIPs string `json:"whitelisted_ips" env:"RATE_LIMIT_WHITELIST_IPS"`
+	WhitelistedIPs string `json:"whitelisted_ips" yaml:"whitelisted_ips" env:"RATE_LIMIT_WHITELIST_IPS"`
 
 	// WhitelistedPaths is a comma-separated list of URL paths that bypass rate limiting
-	WhitelistedPaths string `json:"whitelisted_paths" env:"RATE_LIMIT_WHITELIST_PATHS"`
+	WhitelistedPaths string `json:"whitelisted_paths" yaml:"whitelisted_paths" env:"RATE_LIMIT_WHITELIST_PATHS"`
 
 	// SIP-specific rate limiting settings
-	SIPEnabled           bool    `json:"sip_enabled" env:"RATE_LIMIT_SIP_ENABLED" default:"false"`
-	SIPInvitesPerSecond  float64 `json:"sip_invites_per_second" env:"RATE_LIMIT_SIP_INVITE_RPS" default:"10"`
-	SIPInviteBurst       int     `json:"sip_invite_burst" env:"RATE_LIMIT_SIP_INVITE_BURST" default:"50"`
-	SIPRequestsPerSecond float64 `json:"sip_requests_per_second" env:"RATE_LIMIT_SIP_RPS" default:"100"`
-	SIPRequestBurst      int     `json:"sip_request_burst" env:"RATE_LIMIT_SIP_REQUEST_BURST" default:"200"`
+	SIPEnabled           bool    `json:"sip_enabled" yaml:"sip_enabled" env:"RATE_LIMIT_SIP_ENABLED" default:"false"`
+	SIPInvitesPerSecond  float64 `json:"sip_invites_per_second" yaml:"sip_invites_per_second" env:"RATE_LIMIT_SIP_INVITE_RPS" default:"10"`
+	SIPInviteBurst       int     `json:"sip_invite_burst" yaml:"sip_invite_burst" env:"RATE_LIMIT_SIP_INVITE_BURST" default:"50"`
+	SIPRequestsPerSecond float64 `json:"sip_requests_per_second" yaml:"sip_requests_per_second" env:"RATE_LIMIT_SIP_RPS" default:"100"`
+	SIPRequestBurst      int     `json:"sip_request_burst" yaml:"sip_request_burst" env:"RATE_LIMIT_SIP_REQUEST_BURST" default:"200"`
 }
 
 // Load loads the configuration from a config file, environment variables, or .env file
