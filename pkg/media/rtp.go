@@ -540,6 +540,17 @@ func StartRTPForwarding(ctx context.Context, forwarder *RTPForwarder, callUUID s
 			}
 		}()
 
+		// Per-stream Opus decoder — must be persistent across packets because
+		// Opus is a predictive codec (LPC + pitch state carried between frames).
+		// Creating a new decoder per packet destroys inter-frame context and
+		// produces crackling/noise at every 20ms packet boundary.
+		var opusStreamDec *OpusStreamDecoder
+		defer func() {
+			if opusStreamDec != nil {
+				opusStreamDec.Close()
+			}
+		}()
+
 		// Jitter buffer for packet reordering (Fix E)
 		// When enabled, packets are buffered and emitted in sequence order
 		// instead of being processed immediately or dropped when out-of-order.
@@ -1000,11 +1011,17 @@ func StartRTPForwarding(ctx context.Context, forwarder *RTPForwarder, callUUID s
 			// ── Decode ──────────────────────────────────────────────────────
 			var pcm []byte
 			var err error
+			isOpus := codecName == "OPUS" || codecName == "OPUS_MONO"
 			if isG729 {
 				if g729StreamDec == nil {
 					g729StreamDec = NewG729StreamDecoder()
 				}
 				pcm, err = g729StreamDec.Decode(payload, rtpPacket.SSRC)
+			} else if isOpus {
+				if opusStreamDec == nil {
+					opusStreamDec = NewOpusStreamDecoder()
+				}
+				pcm, err = opusStreamDec.Decode(payload)
 			} else {
 				pcm, err = DecodeAudioPayload(payload, codecName)
 			}

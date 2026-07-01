@@ -427,35 +427,52 @@ func (d *G722Decoder) qmfSynthesis(rlow, rhigh int) (int, int) {
 // Opus Decoder – backed by libopus via hraban/opus CGo bindings
 // =============================================================================
 
-// decodeOpusPacket decodes one Opus RTP payload to 16-bit LE mono PCM at 48 kHz.
-// We always decode to mono (1 channel) regardless of the SDP channel count because
-// each SIPREC leg carries a single participant's audio; downmixing stereo Opus to
-// mono is correct and keeps the WAV combiner happy (which expects mono inputs).
-func decodeOpusPacket(payload []byte, _ CodecInfo) ([]byte, error) {
+// OpusStreamDecoder wraps a persistent libopus decoder that must survive across
+// RTP packets. Opus is a predictive codec: LPC coefficients, pitch state and
+// energy envelope are carried across frame boundaries. A new decoder per packet
+// discards that state and produces crackling noise at every 20 ms boundary.
+type OpusStreamDecoder struct {
+	dec *opus.Decoder
+	pcm []int16 // reusable decode buffer (120 ms @ 48 kHz)
+}
+
+// NewOpusStreamDecoder creates a persistent mono Opus decoder at 48 kHz.
+func NewOpusStreamDecoder() *OpusStreamDecoder {
+	dec, err := opus.NewDecoder(48000, 1)
+	if err != nil {
+		// opus.NewDecoder only fails on invalid parameters; panic is appropriate.
+		panic(fmt.Sprintf("opus.NewDecoder: %v", err))
+	}
+	return &OpusStreamDecoder{
+		dec: dec,
+		pcm: make([]int16, 5760), // 120 ms max frame @ 48 kHz, mono
+	}
+}
+
+// Decode decodes one Opus RTP payload into 16-bit LE mono PCM at 48 kHz.
+func (d *OpusStreamDecoder) Decode(payload []byte) ([]byte, error) {
 	if len(payload) == 0 {
 		return nil, fmt.Errorf("empty Opus payload")
 	}
-
-	const sampleRate = 48000
-	const channels = 1 // always mono output
-
-	dec, err := opus.NewDecoder(sampleRate, channels)
-	if err != nil {
-		return nil, fmt.Errorf("opus.NewDecoder: %w", err)
-	}
-
-	// 120 ms is the maximum Opus frame size (5760 samples at 48 kHz).
-	pcm := make([]int16, 5760*channels)
-	n, err := dec.Decode(payload, pcm)
+	n, err := d.dec.Decode(payload, d.pcm)
 	if err != nil {
 		return nil, fmt.Errorf("opus decode: %w", err)
 	}
-
-	out := make([]byte, n*channels*2)
-	for i := 0; i < n*channels; i++ {
-		binary.LittleEndian.PutUint16(out[i*2:], uint16(pcm[i]))
+	out := make([]byte, n*2)
+	for i := 0; i < n; i++ {
+		binary.LittleEndian.PutUint16(out[i*2:], uint16(d.pcm[i]))
 	}
 	return out, nil
+}
+
+// Close is a no-op; libopus decoders are freed by the GC.
+func (d *OpusStreamDecoder) Close() {}
+
+// decodeOpusPacket is kept for callers that do not have a persistent decoder
+// (e.g. one-shot conversions outside the RTP path). Avoid in hot paths.
+func decodeOpusPacket(payload []byte, _ CodecInfo) ([]byte, error) {
+	d := NewOpusStreamDecoder()
+	return d.Decode(payload)
 }
 
 
