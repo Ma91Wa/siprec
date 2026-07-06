@@ -278,6 +278,8 @@ type RecordingConfig struct {
 type RecordingStorageConfig struct {
 	Enabled   bool `json:"enabled" env:"RECORDING_STORAGE_ENABLED" default:"false"`
 	KeepLocal bool `json:"keep_local" yaml:"keep_local" env:"RECORDING_STORAGE_KEEP_LOCAL" default:"true"`
+	// DateHierarchy stores uploads under a UTC YYYY/MM/DD path (from session start).
+	DateHierarchy bool `json:"date_hierarchy" yaml:"date_hierarchy" env:"RECORDING_STORAGE_DATE_HIERARCHY" default:"false"`
 
 	S3    RecordingS3Config    `json:"s3"`
 	GCS   RecordingGCSConfig   `json:"gcs"`

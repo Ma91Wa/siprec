@@ -200,7 +200,7 @@ func createRecordingStorage(logger *logrus.Logger, recCfg *config.RecordingConfi
 		logger.Warn("Recording storage is enabled without ENABLE_RECORDING_ENCRYPTION; enable encryption to meet compliance requirements")
 	}
 
-	return media.NewRecordingStorage(logger, store, recCfg.Storage.KeepLocal)
+	return media.NewRecordingStorage(logger, store, recCfg.Storage.KeepLocal, recCfg.Storage.DateHierarchy)
 }
 
 // safeInt32 safely converts an int to int32, clamping to valid range

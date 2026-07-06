@@ -30,20 +30,24 @@ func (noopRecordingStorage) Delete(string, *siprec.RecordingSession, string) err
 
 // backupRecordingStorage uploads recordings using the backup storage utilities.
 type backupRecordingStorage struct {
-	logger    *logrus.Logger
-	storage   backup.BackupStorage
-	keepLocal bool
+	logger        *logrus.Logger
+	storage       backup.BackupStorage
+	keepLocal     bool
+	dateHierarchy bool
 }
 
 // NewRecordingStorage wraps a backup storage backend for recordings.
-func NewRecordingStorage(logger *logrus.Logger, store backup.BackupStorage, keepLocal bool) RecordingStorage {
+// When dateHierarchy is true, recordings are stored under a UTC YYYY/MM/DD path
+// derived from the recording session start time.
+func NewRecordingStorage(logger *logrus.Logger, store backup.BackupStorage, keepLocal, dateHierarchy bool) RecordingStorage {
 	if store == nil {
 		return noopRecordingStorage{}
 	}
 	return &backupRecordingStorage{
-		logger:    logger,
-		storage:   store,
-		keepLocal: keepLocal,
+		logger:        logger,
+		storage:       store,
+		keepLocal:     keepLocal,
+		dateHierarchy: dateHierarchy,
 	}
 }
 
@@ -58,7 +62,17 @@ func (b *backupRecordingStorage) Upload(callUUID string, session *siprec.Recordi
 	}
 	backupID = backupID + "-" + time.Now().Format("20060102-150405")
 
-	locations, err := b.storage.Upload(localPath, backupID)
+	// Optional date hierarchy (UTC) derived from the recording session start.
+	keyPrefix := ""
+	if b.dateHierarchy {
+		start := session.StartTime
+		if start.IsZero() {
+			start = time.Now()
+		}
+		keyPrefix = start.UTC().Format("2006/01/02")
+	}
+
+	locations, err := b.storage.Upload(localPath, backupID, keyPrefix)
 	if err != nil {
 		audit.Log(tracing.ContextForCall(callUUID), b.logger, &audit.Event{
 			Category:  "storage",

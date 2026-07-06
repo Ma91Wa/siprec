@@ -21,11 +21,29 @@ import (
 
 // BackupStorage interface for different storage backends
 type BackupStorage interface {
-	Upload(localPath, backupID string) ([]string, error)
+	// Upload stores localPath. keyPrefix is an optional path segment inserted
+	// between the static prefix and the file name (e.g. a "2006/01/02" date
+	// hierarchy); pass "" for none.
+	Upload(localPath, backupID, keyPrefix string) ([]string, error)
 	Download(remotePath, localPath string) error
 	List() ([]StoredBackup, error)
 	Delete(remotePath string) error
 	GetLocation() string
+}
+
+// buildObjectKey joins the static prefix, an optional per-upload key prefix
+// (e.g. a date hierarchy) and the file name into a storage object key,
+// skipping empty segments.
+func buildObjectKey(prefix, keyPrefix, fileName string) string {
+	segments := make([]string, 0, 3)
+	if p := strings.Trim(prefix, "/"); p != "" {
+		segments = append(segments, p)
+	}
+	if kp := strings.Trim(keyPrefix, "/"); kp != "" {
+		segments = append(segments, kp)
+	}
+	segments = append(segments, fileName)
+	return strings.Join(segments, "/")
 }
 
 // StoredBackup represents a backup stored remotely
@@ -135,12 +153,12 @@ func NewBackupStorage(config StorageConfig, logger *logrus.Logger) (BackupStorag
 }
 
 // Upload uploads to all configured storage backends
-func (m *MultiBackupStorage) Upload(localPath, backupID string) ([]string, error) {
+func (m *MultiBackupStorage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
 	var locations []string
 	var errors []string
 
 	for _, storage := range m.storages {
-		uploadLocations, err := storage.Upload(localPath, backupID)
+		uploadLocations, err := storage.Upload(localPath, backupID, keyPrefix)
 		if err != nil {
 			m.logger.WithError(err).WithField("storage", storage.GetLocation()).Warning("Failed to upload to storage backend")
 			errors = append(errors, fmt.Sprintf("%s: %v", storage.GetLocation(), err))
@@ -274,8 +292,9 @@ type LocalStorage struct {
 	logger *logrus.Logger
 }
 
-func (l *LocalStorage) Upload(localPath, backupID string) ([]string, error) {
-	// For local storage, the file is already in the correct location
+func (l *LocalStorage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
+	// For local storage, the file is already in the correct location.
+	// keyPrefix (date hierarchy) does not apply to the local filesystem layout.
 	return []string{fmt.Sprintf("local://%s", localPath)}, nil
 }
 
@@ -385,7 +404,7 @@ func NewS3Storage(config S3Config, logger *logrus.Logger) (*S3Storage, error) {
 	}, nil
 }
 
-func (s *S3Storage) Upload(localPath, backupID string) ([]string, error) {
+func (s *S3Storage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
 	file, err := os.Open(localPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open local file: %w", err)
@@ -393,10 +412,7 @@ func (s *S3Storage) Upload(localPath, backupID string) ([]string, error) {
 	defer file.Close()
 
 	fileName := filepath.Base(localPath)
-	key := fmt.Sprintf("%s/%s", s.prefix, fileName)
-	if s.prefix == "" {
-		key = fileName
-	}
+	key := buildObjectKey(s.prefix, keyPrefix, fileName)
 
 	_, err = s.client.PutObject(&s3.PutObjectInput{
 		Bucket: aws.String(s.bucket),
@@ -537,7 +553,7 @@ func NewGCSStorage(config GCSConfig, logger *logrus.Logger) (*GCSStorage, error)
 	}, nil
 }
 
-func (g *GCSStorage) Upload(localPath, backupID string) ([]string, error) {
+func (g *GCSStorage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
 	ctx := context.Background()
 	file, err := os.Open(localPath)
 	if err != nil {
@@ -546,10 +562,7 @@ func (g *GCSStorage) Upload(localPath, backupID string) ([]string, error) {
 	defer file.Close()
 
 	fileName := filepath.Base(localPath)
-	objectName := fmt.Sprintf("%s/%s", g.prefix, fileName)
-	if g.prefix == "" {
-		objectName = fileName
-	}
+	objectName := buildObjectKey(g.prefix, keyPrefix, fileName)
 
 	bucket := g.client.Bucket(g.bucket)
 	obj := bucket.Object(objectName)
@@ -735,7 +748,7 @@ func (a *AzureStorage) blobNameFromLocation(remotePath string) string {
 	return parts[len(parts)-1]
 }
 
-func (a *AzureStorage) Upload(localPath, backupID string) ([]string, error) {
+func (a *AzureStorage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
 	file, err := os.Open(localPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open local file: %w", err)
@@ -743,10 +756,7 @@ func (a *AzureStorage) Upload(localPath, backupID string) ([]string, error) {
 	defer file.Close()
 
 	fileName := filepath.Base(localPath)
-	blobName := fileName
-	if a.prefix != "" {
-		blobName = fmt.Sprintf("%s/%s", a.prefix, fileName)
-	}
+	blobName := buildObjectKey(a.prefix, keyPrefix, fileName)
 
 	uploaded := time.Now().Format(time.RFC3339)
 	ctx := context.Background()

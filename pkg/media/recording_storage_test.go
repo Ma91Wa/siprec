@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
@@ -17,9 +18,11 @@ type mockBackupStorage struct {
 	uploadLocations []string
 	deletedPaths    []string
 	location        string
+	lastKeyPrefix   string
 }
 
-func (m *mockBackupStorage) Upload(localPath, backupID string) ([]string, error) {
+func (m *mockBackupStorage) Upload(localPath, backupID, keyPrefix string) ([]string, error) {
+	m.lastKeyPrefix = keyPrefix
 	return append([]string(nil), m.uploadLocations...), nil
 }
 
@@ -246,6 +249,33 @@ func TestBackupRecordingStorageDelete_NoMetadataFile(t *testing.T) {
 	err := storage.Delete("call-1", nil, localPath)
 	require.NoError(t, err)
 	require.Empty(t, mockStore.deletedPaths, "should not attempt any deletions")
+}
+
+func TestBackupRecordingStorageDateHierarchy(t *testing.T) {
+	tmpDir := t.TempDir()
+	localPath := filepath.Join(tmpDir, "call.mp3")
+	require.NoError(t, os.WriteFile(localPath, []byte("x"), 0o600))
+
+	mockStore := &mockBackupStorage{uploadLocations: []string{"azure://c/2026/07/06/call.mp3"}}
+	storage := &backupRecordingStorage{logger: logrus.New(), storage: mockStore, dateHierarchy: true}
+
+	// 23:30 UTC on 2026-07-06 — a local-time conversion bug would shift the day.
+	session := &siprec.RecordingSession{ID: "sess-1", StartTime: time.Date(2026, 7, 6, 23, 30, 0, 0, time.UTC)}
+	require.NoError(t, storage.Upload("call-1", session, localPath))
+	require.Equal(t, "2026/07/06", mockStore.lastKeyPrefix, "date path must be UTC session-start YYYY/MM/DD")
+}
+
+func TestBackupRecordingStorageNoDateHierarchy(t *testing.T) {
+	tmpDir := t.TempDir()
+	localPath := filepath.Join(tmpDir, "call.mp3")
+	require.NoError(t, os.WriteFile(localPath, []byte("x"), 0o600))
+
+	mockStore := &mockBackupStorage{uploadLocations: []string{"azure://c/call.mp3"}}
+	storage := &backupRecordingStorage{logger: logrus.New(), storage: mockStore, dateHierarchy: false}
+
+	session := &siprec.RecordingSession{ID: "sess-1", StartTime: time.Date(2026, 7, 6, 23, 30, 0, 0, time.UTC)}
+	require.NoError(t, storage.Upload("call-1", session, localPath))
+	require.Equal(t, "", mockStore.lastKeyPrefix, "no date path when date hierarchy disabled")
 }
 
 func TestLocationMetadataPath(t *testing.T) {

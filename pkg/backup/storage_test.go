@@ -14,6 +14,23 @@ import (
 // it never surfaces in location strings.
 const fakeSASSecret = "SECRETSIGNATUREVALUE"
 
+func TestBuildObjectKey(t *testing.T) {
+	cases := []struct {
+		prefix, keyPrefix, file, want string
+	}{
+		{"", "", "call.mp3", "call.mp3"},
+		{"recordings", "", "call.mp3", "recordings/call.mp3"},
+		{"", "2026/07/06", "call.mp3", "2026/07/06/call.mp3"},
+		{"recordings", "2026/07/06", "call.mp3", "recordings/2026/07/06/call.mp3"},
+		{"/recordings/", "/2026/07/06/", "call.mp3", "recordings/2026/07/06/call.mp3"},
+	}
+	for _, c := range cases {
+		if got := buildObjectKey(c.prefix, c.keyPrefix, c.file); got != c.want {
+			t.Errorf("buildObjectKey(%q,%q,%q)=%q want %q", c.prefix, c.keyPrefix, c.file, got, c.want)
+		}
+	}
+}
+
 func TestNewAzureStorage_SASToken(t *testing.T) {
 	az, err := NewAzureStorage(AzureConfig{
 		Enabled:   true,
@@ -120,7 +137,7 @@ type dummyStorage struct {
 	deleteError error
 }
 
-func (d *dummyStorage) Upload(string, string) ([]string, error) { return nil, nil }
+func (d *dummyStorage) Upload(string, string, string) ([]string, error) { return nil, nil }
 func (d *dummyStorage) Download(string, string) error           { return nil }
 func (d *dummyStorage) List() ([]StoredBackup, error)           { return nil, nil }
 
