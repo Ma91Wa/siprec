@@ -139,13 +139,18 @@ func (b *backupRecordingStorage) Delete(callUUID string, session *siprec.Recordi
 	return deleteErr
 }
 
-// RemoveLocalRecording removes the local recording file when retention is disabled.
+// RemoveLocalRecording removes the local recording file when retention is
+// disabled, along with its ".locations" sidecar (if any) so orphaned metadata
+// files do not accumulate.
 func RemoveLocalRecording(logger *logrus.Logger, path string) {
 	if path == "" {
 		return
 	}
 	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		logger.WithError(err).WithField("path", path).Warn("Failed to remove local recording after upload")
+	}
+	if err := os.Remove(locationMetadataPath(path)); err != nil && !os.IsNotExist(err) {
+		logger.WithError(err).WithField("path", path).Debug("Failed to remove recording locations sidecar")
 	}
 }
 
